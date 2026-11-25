@@ -4,6 +4,7 @@ from django.contrib.auth import password_validation
 from django.contrib.auth.models import User
 from django.core.exceptions import ValidationError
 from django.utils import timezone
+from django.utils.html import escape
 from django.utils.safestring import mark_safe
 from federation.models.player import Player
 from django.utils.translation import gettext_lazy as _
@@ -12,29 +13,26 @@ from federation.utils.autocaptcha import validate_autocaptcha
 
 
 class RegistrationPlayerForm(forms.Form):
-    form_control_class = 'registration-form-control'
 
     def __init__(self, *args, **kwargs):
         self.request = kwargs.pop('request', None)
 
         super(RegistrationPlayerForm, self).__init__(*args, **kwargs)
-        selected_country = self.data.get('country') if self.data else self.initial.get('country')
-        patronymic_style = '' if selected_country == 'UA' else 'display: none;'
 
         self.fields['name'] = forms.CharField(
-            widget=forms.TextInput(attrs={'class': self.form_control_class, 'autocomplete': 'given-name'}),
+            widget=forms.TextInput(attrs={'autocomplete': 'given-name'}),
             label=_("First name"),
             required=True,
         )
 
         self.fields['surname'] = forms.CharField(
-            widget=forms.TextInput(attrs={'class': self.form_control_class, 'autocomplete': 'family-name'}),
+            widget=forms.TextInput(attrs={'autocomplete': 'family-name'}),
             label=_("Last name"),
             required=True,
         )
 
         self.fields['patronymic'] = forms.CharField(
-            widget=forms.TextInput(attrs={'class': self.form_control_class, 'autocomplete': 'additional-name'}),
+            widget=forms.TextInput(attrs={'autocomplete': 'additional-name'}),
             label=_("Patronymic"),
             help_text=_("Optional. Required for tournament result protocols."),
             required=False,
@@ -44,50 +42,44 @@ class RegistrationPlayerForm(forms.Form):
             input_formats=['%d.%m.%Y', '%Y-%m-%d'],
             widget=forms.DateInput(
                 format='%d.%m.%Y',
-                attrs={
-                    'class': self.form_control_class,
-                    'placeholder': 'dd.mm.yyyy',
-                    'inputmode': 'numeric',
-                },
             ),
             label=_("Date of birth"),
+            help_text=_("Use DD.MM.YYYY."),
             required=True,
         )
 
         self.fields['country'] = forms.ChoiceField(
             choices=get_ordered_country_choices(),
-            widget=forms.Select(attrs={'class': self.form_control_class}),
             label=_("Country"),
             required=True
         )
 
         self.fields['gender'] = forms.CharField(
-            widget=forms.Select(choices=Player.GENDER_CHOICES, attrs={'class': self.form_control_class}),
+            widget=forms.Select(choices=Player.GENDER_CHOICES),
             label=_("Gender"),
             required=True,
         )
 
         self.fields['licence_number'] = forms.CharField(
-            widget=forms.TextInput(attrs={'class': self.form_control_class}),
             label=_("License number"),
             help_text=_("Only for players who already have a license issued by the federation."),
             required=False,
         )
 
         self.fields['email'] = forms.EmailField(
-            widget=forms.EmailInput(attrs={'class': self.form_control_class, 'autocomplete': 'email'}),
+            widget=forms.EmailInput(attrs={'autocomplete': 'email'}),
             label=_("Email"),
             required=False,
         )
 
         self.fields['password'] = forms.CharField(
-            widget=forms.PasswordInput(attrs={'class': self.form_control_class, 'autocomplete': 'new-password'}),
+            widget=forms.PasswordInput(attrs={'autocomplete': 'new-password'}),
             label=_("Password"),
             required=False,
         )
 
         self.fields['password_confirm'] = forms.CharField(
-            widget=forms.PasswordInput(attrs={'class': self.form_control_class, 'autocomplete': 'new-password'}),
+            widget=forms.PasswordInput(attrs={'autocomplete': 'new-password'}),
             label=_("Confirm password"),
             required=False,
         )
@@ -126,8 +118,8 @@ class RegistrationPlayerForm(forms.Form):
                 self.add_error(None, mark_safe(
                     _('Player <a target="_blank" href="%(url)s">%(name)s %(surname)s</a> is already registered') % {
                         'url': player_url,
-                        'name': name,
-                        'surname': surname,
+                        'name': escape(name),
+                        'surname': escape(surname),
                     }
                 ))
 

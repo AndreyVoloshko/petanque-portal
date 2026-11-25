@@ -6,6 +6,10 @@ from django.contrib.staticfiles import finders
 
 
 DIRECTORY_ROUTES = {'departments', 'arbiters', 'coaches', 'national_teams', 'sport_titles'}
+PUBLIC_FORM_ROUTES = {
+    'login', 'register_player', 'register_team', 'email_prompt', 'email_confirm',
+    'password_reset', 'password_reset_done', 'password_reset_confirm', 'password_reset_complete',
+}
 
 
 @lru_cache(maxsize=None)
@@ -27,6 +31,8 @@ def settings_context(request):
             "player_profile": route == "player",
             "tournament_detail": route == "tournament",
             "team_registration": route == "register_team",
+            "player_registration": route == "register_player",
+            "public_forms": route in PUBLIC_FORM_ROUTES,
             "home_page": route == "main_page",
             "directory": route in DIRECTORY_ROUTES,
             "athlete_card": route in DIRECTORY_ROUTES or route in {'main_page', 'club', 'tournament'},
@@ -40,6 +46,8 @@ def settings_context(request):
             "home_carousel": _static_asset_version("home-carousel.js"),
             "list_navigation": _static_asset_version("list-navigation.js"),
             "portal_ui": _static_asset_version('portal-ui.js'),
+            "player_registration": _static_asset_version("player-registration.js"),
+            "team_registration": _static_asset_version("team-registration.js"),
             "style_v2": _static_asset_version('style-v2.css'),
         },
     }

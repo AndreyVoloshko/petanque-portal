@@ -1,36 +1,21 @@
-{% extends "common/page_base.html" %}
+{% extends "common/forms/panel.html" %}
 {% load i18n %}
 
-{% block content %}
-<div class="row justify-content-center">
-    <div class="col-lg-7 col-md-9">
-        <section class="p-4 rounded shadow">
-            <h5 class="pb-3 fw-bold">{% trans "Password recovery" %}</h5>
+{% block form_title %}{% trans "Password recovery" %}{% endblock %}
 
-            {% if email_not_found %}
-            <div class="alert alert-warning">
-                {% trans "This email was not found in the system. You may not have added an email to your profile yet." %}<br>
-                {% trans "Contact the administrators for help:" %}
-                <a href="{{ federation_telegram_link }}" target="_blank" rel="noopener"><i class="bi bi-telegram"></i> Telegram</a>
-            </div>
-            {% endif %}
-
-            <form method="post" novalidate>
-                {% csrf_token %}
-                <div class="mb-3">
-                    <label for="{{ form.email.id_for_label }}" class="form-label">{{ form.email.label }}</label>
-                    {{ form.email }}
-                    {% for error in form.email.errors %}
-                    <div class="text-danger small mt-1">{{ error }}</div>
-                    {% endfor %}
-                    <div class="form-text text-muted mt-2">
-                        {% trans "If you don't remember your email, contact the administration via" %}
-                        <a href="{{ federation_telegram_link }}" target="_blank" rel="noopener"><i class="bi bi-telegram"></i> Telegram</a>
-                    </div>
-                </div>
-                <button type="submit" class="btn btn-primary">{% trans "Send recovery email" %}</button>
-            </form>
-        </section>
-    </div>
-</div>
+{% block form_content %}
+    <form class="public-form-stack" method="post" novalidate>
+        {% csrf_token %}
+        {% include "common/forms/errors.html" with form=form only %}
+        <div>
+            {% include "common/forms/field.html" with field=form.email only %}
+            <p class="form-text mb-0">
+                {% trans "If you don't remember your email, contact the administration via" %}
+                <a href="{{ federation_telegram_link }}" target="_blank" rel="noopener">Telegram</a>.
+            </p>
+        </div>
+        <div class="public-form-actions">
+            <button type="submit" class="btn btn-primary">{% trans "Send recovery email" %}</button>
+        </div>
+    </form>
 {% endblock %}

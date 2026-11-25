@@ -303,3 +303,81 @@ The baseline is the PR #43 merge at `045701d`, whose file tree matches `af0e55f`
 Per-route sizes sum the local Vite assets and the legacy stylesheet where present. The gzip figures compress each file independently. Browser network transfer depends on the server and cache.
 
 The directory navigation script is 564 B raw and 305 B gzip. The former jQuery and portal UI requests transferred 31,175 B combined on a Chromium load of Structure with caching disabled. The updated directories were checked in Chromium on the existing Compose service with the local database.
+
+## Public forms
+
+This initial checkpoint compares the first Forms commit with Documents at `66f50dd`. It predates the profile refinements and the rebase onto `master`. The public form panel, responsive field grid, field and help text markup, accessible error summary, and actions use the existing Bootstrap theme and shared shell tokens. Account registration retains the date picker, player lookup, and configured reCAPTCHA. Tournament registration reuses the tournament summary, limits the roster search assets to open registration, and shows errors next to the affected roster or coach field.
+
+| Authored source | Before | After | Change |
+| --- | ---: | ---: | ---: |
+| `style-v2.css` | 2,129 lines / 42,346 B | 870 lines / 17,031 B | −1,259 lines / −25,315 B |
+| `style-v2.css` and authored `frontend/src/*.css` | 10,477 lines / 219,488 B | 9,428 lines / 198,653 B | −1,049 lines / −20,835 B |
+| All authored CSS and SCSS, including `style.css` and theme SCSS | 11,038 lines / 230,201 B | 9,989 lines / 209,366 B | −1,049 lines / −20,835 B |
+
+The replacement `public-forms.css` has 210 lines. The deleted block contained only account registration and roster styles. The selector audit covered templates, widget classes, and JavaScript. The source inventory excludes generated files and vendored calendar and DataTables CSS.
+
+### Route assets
+
+Every row loads `bootstrap-theme`, `shell`, `flag-icon.min.css`, and `bootstrap-icons.css`, plus `bootstrap.bundle.min.js` and `header.js`. CSS entry names refer to Vite-fingerprinted files. At the baseline every row also declared `tournament-badges`, `style-v2.css`, jQuery 3.6.0, `portal-ui.js`, and the Facebook SDK. The table lists the additions to those common assets for each version.
+
+| Rendered route or screen | Additional baseline CSS | Additional baseline JS | Additional migrated CSS | Additional migrated JS |
+| --- | --- | --- | --- | --- |
+| `/register/player/` | — | Inline player form script and configured reCAPTCHA | `public-forms` | `player-registration.js` and configured reCAPTCHA |
+| `/login/` | — | — | `public-forms` | — |
+| `/email/prompt/`, pending, sent, or error | — | — | `public-forms` | — |
+| `/email/confirm/<token>/`, success or invalid | — | — | `public-forms` | — |
+| `/password-reset/`, request | — | — | `public-forms` | — |
+| `/password-reset/done/`, email sent | — | — | `public-forms` | — |
+| `/password-reset/<uidb64>/<token>/`, invalid link or new password via `set-password` redirect | — | — | `public-forms` | — |
+| `/password-reset/complete/`, completion | — | — | `public-forms` | — |
+| `/register/team/<id>/`, open singles or team | `tournament-detail`, Select2 CSS | Select2 JS and inline roster initialization | `public-forms`, `tournament-badges`, `tournament-detail`, Select2 CSS | jQuery 3.6.0, Select2 JS, `team-registration.js` |
+| `/register/team/<id>/`, closed | `tournament-detail` | — | `public-forms`, `tournament-badges`, `tournament-detail` | — |
+
+Both versions use Select2 4.0.6-rc.0. It still powers the keyboard-searchable captain, roster, reserve, and coach controls while registration is open. The shared header, navigation, and cookie consent work with Bootstrap and `header.js`.
+
+### First-party gzip estimates
+
+Each file was compressed independently with gzip level 9. These sums exclude CDN assets, inline scripts, and HTTP overhead.
+
+| Route group | Raw first-party CSS | Estimated gzip CSS | Estimated gzip JS |
+| --- | ---: | ---: | ---: |
+| Login, email confirmation, and password reset | 300,517 → 257,318 B | 45,107 → 38,153 B | 4,536 → 2,343 B |
+| Player registration | 300,517 → 257,318 B | 45,107 → 38,153 B | 4,536 → 5,183 B |
+| Open singles or team registration | 333,282 → 294,809 B | 50,311 → 44,477 B | 4,536 → 3,222 B |
+| Closed tournament registration | 333,282 → 294,809 B | 50,311 → 44,477 B | 4,536 → 2,343 B |
+
+### Observed browser transfer
+
+Each value is the median of three cold Chromium loads at the stated width and a 900 px height with Ukrainian locale. Loads with failed CDN assets were repeated. Both builds ran at `http://localhost:60102/` in the existing Compose project against the same database and test records. CDP `Network.loadingFinished.encodedDataLength` counted successful CSS and JavaScript responses, including Bootstrap, icons, jQuery, and Select2 where requested. Facebook and reCAPTCHA requests were blocked consistently during the transfer runs. Inline JavaScript is part of HTML transfer and falls outside these totals.
+
+| Screen | Width | CSS transferred | JavaScript transferred |
+| --- | ---: | ---: | ---: |
+| Login | 390 px | 61,097 → 53,260 B | 56,065 → 24,538 B |
+| Login | 1440 px | 61,240 → 53,291 B | 55,988 → 24,519 B |
+| Player registration | 390 px | 60,787 → 53,232 B | 55,429 → 27,914 B |
+| Player registration | 1440 px | 60,952 → 53,243 B | 55,436 → 27,938 B |
+| Password reset request | 390 px | 60,727 → 53,233 B | 55,752 → 24,532 B |
+| Password reset request | 1440 px | 60,965 → 53,316 B | 55,514 → 24,570 B |
+| Password reset email sent | 390 px | 60,606 → 53,233 B | 55,759 → 24,545 B |
+| Password reset email sent | 1440 px | 60,688 → 53,261 B | 55,676 → 24,552 B |
+| New password | 390 px | 60,604 → 53,234 B | 55,797 → 24,603 B |
+| New password | 1440 px | 60,872 → 53,284 B | 55,537 → 24,523 B |
+| Password reset completion | 390 px | 60,763 → 53,224 B | 55,526 → 24,528 B |
+| Password reset completion | 1440 px | 60,942 → 53,258 B | 55,532 → 24,598 B |
+| Email confirmation prompt | 390 px | 60,903 → 53,303 B | 55,481 → 24,563 B |
+| Email confirmation prompt | 1440 px | 60,631 → 53,331 B | 55,777 → 24,589 B |
+| Invalid confirmation link | 390 px | 60,665 → 53,327 B | 55,768 → 24,559 B |
+| Invalid confirmation link | 1440 px | 60,967 → 53,254 B | 55,468 → 24,557 B |
+| Open singles registration | 390 px | 68,274 → 62,672 B | 72,079 → 70,470 B |
+| Open singles registration | 1440 px | 68,617 → 62,704 B | 71,761 → 70,487 B |
+| Open team registration | 390 px | 68,474 → 62,742 B | 72,043 → 70,457 B |
+| Open team registration | 1440 px | 68,638 → 62,749 B | 71,787 → 70,401 B |
+| Closed tournament registration | 390 px | 66,512 → 60,889 B | 55,764 → 24,603 B |
+| Closed tournament registration | 1440 px | 66,720 → 60,677 B | 55,489 → 24,535 B |
+
+### Verification
+
+- The local Vite build and the existing Compose web service build succeeded. The service ran from the forms worktree with the existing PostgreSQL container and volumes.
+- Live Chromium checks at 320, 390, 768, and 1440 px covered both locales, shared header search, mobile navigation, cookie consent, date-picker keyboard controls, duplicate lookup, and account form errors. Login retained the identifier and requested destination after a failed attempt. Passwords stayed blank on redisplay.
+- Live browser submissions covered login, email confirmation, and password reset, including links from the local console mail backend. Roster selection covered singles, captain and coach search, keyboard operation, retained entries after validation, and the closed state.
+- All 33 targeted Django tests passed. On the existing PostgreSQL service, rollback-only Django requests verified successful account registration and its email link, successful singles and team registration, captain and coach persistence, and duplicate and closed registration rejection. The checks used explicit fixture IDs because some restored sequences point at occupied rows. Account creation used a mocked reCAPTCHA verifier and in-memory email for this check.

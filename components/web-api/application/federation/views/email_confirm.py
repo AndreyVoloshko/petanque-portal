@@ -1,7 +1,6 @@
 from urllib.parse import urlencode
 
 from django import forms
-from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.models import User
 from django.http import HttpResponseRedirect
@@ -25,7 +24,7 @@ def _safe_next_url(request):
 class EmailPromptForm(forms.Form):
     email = forms.EmailField(
         label=_('Email address'),
-        widget=forms.EmailInput(attrs={'class': 'form-control', 'autocomplete': 'email'}),
+        widget=forms.EmailInput(attrs={'autocomplete': 'email'}),
     )
 
     def __init__(self, user, *args, **kwargs):
@@ -65,7 +64,6 @@ def email_prompt(request):
                 email=form.cleaned_data['email'],
             )
             send_confirmation_email(request, request.user, confirmation)
-            messages.success(request, _('Email sent. Check your inbox.'), extra_tags='success')
             query = urlencode({'sent': '1', 'next': next_url})
             return HttpResponseRedirect('{}?{}'.format(reverse('email_prompt'), query))
 

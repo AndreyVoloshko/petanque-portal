@@ -1,0 +1,14 @@
+{% load i18n public_forms %}
+{% if form.errors %}
+    <div class="alert alert-danger public-form-errors mb-0" role="alert" tabindex="-1" autofocus>
+        {% for error in form.non_field_errors %}<div>{{ error }}</div>{% endfor %}
+        {% with fields=form|invalid_fields %}
+            {% if fields %}
+                <div{% if form.non_field_errors %} class="mt-2"{% endif %}>{% trans "Check the highlighted fields." %}</div>
+                <ul class="mb-0">
+                    {% for field in fields %}<li><a class="alert-link" href="#{{ field.id_for_label }}">{{ field.label }}</a></li>{% endfor %}
+                </ul>
+            {% endif %}
+        {% endwith %}
+    </div>
+{% endif %}

@@ -1,20 +1,21 @@
 from django import forms
-from django.urls import reverse
-from federation.models.tournament import Tournament
 from federation.models.player import Player
-from crispy_forms.helper import FormHelper
-from crispy_forms.layout import Layout, Submit, Div
 from django.utils.translation import gettext_lazy as _
 
 PLAYER_SEARCH_MINIMUM_INPUT_LENGTH = 2
 
 
 def _widget_choices_for_selected_id(selected_id):
+    choices = [('', '')]
+    if not selected_id:
+        return choices
+
     try:
         selected_player = Player.objects.get(pk=selected_id)
-        return [(selected_player.pk, selected_player.get_name())]
+        choices.append((selected_player.pk, selected_player.get_name()))
     except (Player.DoesNotExist, ValueError, TypeError):
-        return [(selected_id, selected_id)]
+        choices.append((selected_id, selected_id))
+    return choices
 
 
 class RegistrationTeamForm(forms.Form):
@@ -26,10 +27,13 @@ class RegistrationTeamForm(forms.Form):
 
         super(RegistrationTeamForm, self).__init__(*args, **kwargs)
 
-        for i in range(self.tournament.get_max_players_per_team(), 0, -1):
+        max_players = self.tournament.get_max_players_per_team()
+        for i in range(max_players, 0, -1):
             field_name = 'players[%d]' % i
             label = _("Player %(number)s") % {'number': i}
-            if i == 1:
+            if max_players == 1:
+                label = _("Participant")
+            elif i == 1:
                 label = _("%(player)s (Captain)") % {'player': label}
             elif i > self.tournament.number_of_players_in_team_min:
                 label = _("%(player)s (Reserve)") % {'player': label}
@@ -38,7 +42,6 @@ class RegistrationTeamForm(forms.Form):
                 widget=forms.Select(
                     attrs={
                         'class': 'player-autocomplete',
-                        'data-player_index': i,
                         'data-minimum-input-length': PLAYER_SEARCH_MINIMUM_INPUT_LENGTH,
                         'data-placeholder': _("Search athlete by first or last name"),
                     },
@@ -52,8 +55,7 @@ class RegistrationTeamForm(forms.Form):
             elif self.initial.get(field_name):
                 selected_player_id = self.initial.get(field_name)
 
-            if selected_player_id:
-                field.widget.choices = _widget_choices_for_selected_id(selected_player_id)
+            field.widget.choices = _widget_choices_for_selected_id(selected_player_id)
 
             self.fields[field_name] = field
 
@@ -74,27 +76,7 @@ class RegistrationTeamForm(forms.Form):
         elif self.initial.get('coach'):
             selected_coach_id = self.initial.get('coach')
 
-        if selected_coach_id:
-            self.fields['coach'].widget.choices = _widget_choices_for_selected_id(selected_coach_id)
-
-        self.helper = FormHelper()
-        self.helper.form_method = 'post'
-        self.helper.form_action = reverse('register_team', args=[self.tournament.pk])
-
-        self.helper.layout = Layout(
-            Div(css_class="clear"),
-            Div(
-                Submit('submit', _("Register team"), css_class='btn btn-success'),
-                css_class="col-lg-12 text-center mb-3"
-            ),
-            Div(css_class="clear")
-        )
-
-        for i in range(self.tournament.get_max_players_per_team(), 0, -1):
-            self.helper.layout.insert(1, Div(
-                'players[%d]' % i,
-                css_class="col-lg-12"
-            ))
+        self.fields['coach'].widget.choices = _widget_choices_for_selected_id(selected_coach_id)
 
     def ordered_player_fields(self):
         return [
@@ -110,25 +92,22 @@ class RegistrationTeamForm(forms.Form):
         if not valid:
             return valid
 
-        # get player ids as list
-        player_ids = []
-        for i in range(self.tournament.get_max_players_per_team(), 0, -1):
-            if self.cleaned_data['players[%d]' % i]:
-                player_ids.append(self.cleaned_data['players[%d]' % i])
-
         # check players
         self.verified_player_ids = []
-        for player_id in player_ids:
+        for field in reversed(self.ordered_player_fields()):
+            player_id = self.cleaned_data[field.name]
+            if not player_id:
+                continue
             try:
                 player = Player.objects.get(pk=player_id)
             except (Player.DoesNotExist, ValueError, TypeError):
-                self.add_error(None, _('Player with number %(player_id)s does not exist') % {'player_id': player_id})
+                self.add_error(field.name, _('Player with number %(player_id)s does not exist') % {'player_id': player_id})
                 return False
 
             user_team = self.tournament.get_team_which_contains_player(player)
             if user_team:
                 self.add_error(
-                    None,
+                    field.name,
                     _('Player %(player)s is already registered for the tournament in team %(team)s') % {
                         'player': player.get_name(),
                         'team': user_team.team.get_short_name(),
@@ -144,7 +123,7 @@ class RegistrationTeamForm(forms.Form):
             try:
                 coach = Player.objects.get(pk=coach_id)
             except (Player.DoesNotExist, ValueError, TypeError):
-                self.add_error(None, _('Coach with number %(coach_id)s does not exist') % {'coach_id': coach_id})
+                self.add_error('coach', _('Coach with number %(coach_id)s does not exist') % {'coach_id': coach_id})
                 return False
             self.verified_coach_id = coach.pk
 

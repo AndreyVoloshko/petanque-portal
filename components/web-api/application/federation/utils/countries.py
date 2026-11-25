@@ -1,4 +1,5 @@
 from django_countries import countries
+from django.utils.translation import gettext_lazy as _
 
 
 EU_COUNTRIES = [
@@ -16,7 +17,7 @@ def get_ordered_country_choices():
         if code not in EXCLUDED_COUNTRIES
     ]
 
-    ukraine = [('UA', 'Україна')]
+    ukraine = [('UA', dict(all_countries)['UA'])]
     eu = sorted(
         [(code, name) for code, name in all_countries if code in EU_COUNTRIES],
         key=lambda item: item[1],
@@ -27,8 +28,8 @@ def get_ordered_country_choices():
     )
 
     return [
-        ('', 'Оберіть країну'),
-        ('Україна', ukraine),
-        ('Країни ЄС', eu),
-        ('Інші країни', rest),
+        ('', _('Select country')),
+        (ukraine[0][1], ukraine),
+        (_('EU countries'), eu),
+        (_('Other countries'), rest),
     ]

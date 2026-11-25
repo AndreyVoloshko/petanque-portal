@@ -1,0 +1,210 @@
+.public-form-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: var(--space-6);
+  max-width: 72rem;
+  margin-inline: auto;
+  width: 100%;
+}
+
+.public-form-panel,
+.public-form-stack {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+  color: var(--list-ink);
+}
+
+.public-form-panel {
+  --panel-padding: clamp(var(--space-4), 3vw, var(--space-8));
+}
+
+.public-form-panel h1,
+.public-form-panel h2,
+.public-form-panel legend {
+  color: var(--list-text);
+  overflow-wrap: anywhere;
+}
+
+.public-form-panel-narrow {
+  max-width: 36rem;
+}
+
+.public-form-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+}
+
+.public-form-account {
+  min-width: 0;
+  padding: var(--space-4);
+  border: 1px solid var(--list-border);
+  border-radius: var(--list-radius);
+  background: var(--list-muted-surface);
+}
+
+.public-form-account[hidden] {
+  display: none;
+}
+
+.public-form-panel :is(.form-control, .form-select, .public-form-actions .btn) {
+  min-height: 2.75rem;
+  min-width: 0;
+}
+
+.public-form-panel :is(input, select, .public-form-errors) {
+  scroll-margin-block-start: calc(var(--portal-header-height) + var(--space-4));
+}
+
+.public-form-field,
+.public-form-panel p {
+  overflow-wrap: anywhere;
+}
+
+.public-form-field .form-label {
+  margin-bottom: var(--space-1);
+}
+
+.public-form-field .form-text ul {
+  padding-inline-start: var(--space-6);
+  margin-bottom: 0;
+}
+
+.public-form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+  align-items: center;
+}
+
+.public-form-actions .btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  white-space: normal;
+}
+
+.public-form-panel a:not(.btn) {
+  text-decoration: underline;
+  text-underline-offset: .15em;
+}
+
+.public-form-panel :is(a, button, input, select, .select2-selection):focus-visible,
+.public-form-errors:focus {
+  outline: 2px solid var(--list-primary);
+  outline-offset: 2px;
+}
+
+.birth-date-picker {
+  position: relative;
+}
+
+.birth-date-picker [data-date-picker-toggle][hidden] {
+  display: none;
+}
+
+.birth-date-calendar {
+  --panel-padding: var(--space-2);
+  position: absolute;
+  z-index: 3;
+  inset-inline-start: 0;
+  inset-block-start: calc(100% + var(--space-1));
+  width: min(100%, 23rem);
+}
+
+.birth-date-calendar:not([hidden]),
+.birth-date-controls,
+.birth-date-grid {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.birth-date-calendar > [data-date-clear] {
+  justify-self: end;
+}
+
+.birth-date-controls {
+  grid-template-columns: auto minmax(0, 1fr) 4.5rem auto;
+}
+
+.birth-date-controls :is(.form-control, .form-select, .btn) {
+  padding-inline: var(--space-1);
+}
+
+.birth-date-controls .form-select {
+  padding-inline-end: var(--space-6);
+  background-position: right var(--space-1) center;
+}
+
+.birth-date-grid {
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  text-align: center;
+  font-size: var(--text-sm);
+}
+
+.birth-date-grid .btn {
+  min-height: 2rem;
+  padding: 0;
+}
+
+.registration-team-form .select2-container--default .select2-selection--single {
+  display: flex;
+  align-items: center;
+  min-height: 2.75rem;
+  border-color: var(--bs-border-color);
+  border-radius: var(--bs-border-radius);
+}
+
+.registration-team-form .select2-container--default .select2-selection--single .select2-selection__rendered {
+  width: 100%;
+  padding-inline: var(--space-3) var(--space-8);
+}
+
+.registration-team-form .select2-container--default .select2-selection--single .select2-selection__arrow {
+  top: 50%;
+  transform: translateY(-50%);
+  right: var(--space-2);
+}
+
+.registration-team-form .select2-container--default .select2-selection--single .select2-selection__placeholder {
+  color: var(--bs-gray-600);
+}
+
+.registration-team-form .select2-container--default .select2-selection[aria-invalid="true"] {
+  border-color: var(--bs-form-invalid-border-color);
+}
+
+.public-form-panel .select2-search__field {
+  font-size: var(--text-base);
+}
+
+@media (min-width: 576px) {
+  .public-form-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 992px) {
+  .public-form-layout:not(.public-form-layout-closed) {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  }
+
+  .player-registration-layout > aside {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .player-registration-layout > section {
+    grid-column: 1;
+    grid-row: 1;
+  }
+}
+
+@media (max-width: 575.98px) {
+  .public-form-actions .btn {
+    width: 100%;
+  }
+}
