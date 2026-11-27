@@ -2,26 +2,34 @@
 {% load i18n %}
 
 {% block content %}
-    <div class="public-form-layout player-registration-layout">
-        <aside class="portal-panel public-form-panel" aria-labelledby="player-search-title">
-            <h2 id="player-search-title" class="h5 mb-0">{% trans "First check the database" %}</h2>
-            <p class="mb-0">{% trans "To avoid creating a duplicate, try finding the player. Search in Cyrillic and Latin." %}</p>
-            <div>
-                <label class="form-label fw-semibold" for="player-existence-search">{% trans "First or last name" %}</label>
-                <input class="form-control" id="player-existence-search" type="search" autocomplete="off"
-                       placeholder="{% trans 'e.g. Kozak / Козак' %}"
-                       data-search-url="{% url 'api_players_list' %}"
-                       data-found="{% trans 'Found in the database' %}"
-                       data-no-results="{% trans 'Nothing found. Try another spelling or register a new player.' %}"
-                       data-searching="{% trans 'Searching...' %}"
-                       data-error="{% trans 'Could not check the database. Try again.' %}">
+    <div class="public-form-layout public-registration-layout player-registration-layout">
+        <aside class="public-form-sidebar" aria-labelledby="player-search-title">
+            {% trans "First check the database" as search_title %}
+            {% trans "To avoid creating a duplicate, try finding the player. Search in Cyrillic and Latin." as search_message %}
+            {% include "common/forms/notice.html" with heading_id="player-search-title" title=search_title message=search_message icon="bi-shield-check" only %}
+            <div class="portal-panel public-form-panel public-form-sidebar-panel">
+                <div>
+                    <label class="form-label fw-semibold" for="player-existence-search">{% trans "First or last name" %}</label>
+                    <div class="public-form-search">
+                        <i class="bi bi-search" aria-hidden="true"></i>
+                        <input class="form-control" id="player-existence-search" type="search" autocomplete="off"
+                               placeholder="{% trans 'e.g. Kozak / Козак' %}"
+                               data-search-url="{% url 'api_players_list' %}"
+                               data-found="{% trans 'Found in the database' %}"
+                               data-no-results="{% trans 'Nothing found. Try another spelling or register a new player.' %}"
+                               data-searching="{% trans 'Searching...' %}"
+                               data-error="{% trans 'Could not check the database. Try again.' %}">
+                    </div>
+                </div>
                 <p id="player-existence-status" class="form-text mb-0" role="status"></p>
                 <div id="player-existence-results" class="list-group list-group-flush"></div>
             </div>
         </aside>
 
-        <section class="portal-panel public-form-panel" aria-labelledby="registration-title">
-            <h1 id="registration-title" class="h3 mb-0">{% trans "Player registration" %}</h1>
+        <section class="portal-panel public-form-panel public-registration-panel" aria-labelledby="registration-title">
+            {% trans "Player registration" as registration_title %}
+            {% trans "Fill in details to add a new player" as registration_subtitle %}
+            {% include "common/forms/heading.html" with heading_id="registration-title" title=registration_title subtitle=registration_subtitle icon="bi-person-plus" only %}
 
             <form id="player-registration-form" class="public-form-stack" method="post" action="{% url 'register_player' %}"
                   data-autocaptcha-key="{{ autocaptcha_public_key|default_if_none:'' }}"
@@ -32,12 +40,12 @@
                 <div class="public-form-grid">
                     {% include "common/forms/field.html" with field=player_registration_form.surname only %}
                     {% include "common/forms/field.html" with field=player_registration_form.name only %}
-                    {% include "common/forms/field.html" with field=player_registration_form.birth_date control_template="register/_date_picker.html" only %}
-                    {% include "common/forms/field.html" with field=player_registration_form.country only %}
-                    {% include "common/forms/field.html" with field=player_registration_form.gender only %}
                     <div id="patronymic-field-group">
                         {% include "common/forms/field.html" with field=player_registration_form.patronymic only %}
                     </div>
+                    {% include "common/forms/field.html" with field=player_registration_form.birth_date control_template="common/forms/date_picker.html" only %}
+                    {% include "common/forms/field.html" with field=player_registration_form.country only %}
+                    {% include "common/forms/field.html" with field=player_registration_form.gender only %}
                     {% include "common/forms/field.html" with field=player_registration_form.licence_number only %}
                 </div>
 
@@ -53,7 +61,10 @@
 
                 {{ player_registration_form.autocaptcha_token }}
                 <div class="public-form-actions">
-                    <button type="submit" class="btn btn-primary">{% trans "Register player" %}</button>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-person-plus" aria-hidden="true"></i>
+                        {% trans "Register player" %}
+                    </button>
                 </div>
             </form>
         </section>

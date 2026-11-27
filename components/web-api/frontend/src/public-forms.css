@@ -49,9 +49,20 @@
   display: none;
 }
 
-.public-form-panel :is(.form-control, .form-select, .public-form-actions .btn) {
+.public-form-panel .public-form-actions .btn {
   min-height: 2.75rem;
   min-width: 0;
+}
+
+.public-form-panel :is(.form-control, .form-select) {
+  min-height: 3rem;
+  min-width: 0;
+  background-color: var(--portal-control-surface);
+  --bs-border-radius: var(--list-radius);
+}
+
+.public-form-panel :is(.form-control, .form-select):not(.is-invalid, :focus) {
+  border-color: var(--list-border);
 }
 
 .public-form-panel :is(input, select, .public-form-errors) {
@@ -79,6 +90,22 @@
   align-items: center;
 }
 
+.public-form-actions .btn-primary {
+  --bs-btn-bg: #245e63;
+  --bs-btn-border-color: #245e63;
+  --bs-btn-hover-bg: #1e5257;
+  --bs-btn-hover-border-color: #1e5257;
+  --bs-btn-active-bg: #1e5257;
+  --bs-btn-active-border-color: #1e5257;
+  border-radius: var(--list-radius);
+  font-weight: 600;
+}
+
+.public-registration-panel .public-form-actions .btn-primary {
+  min-height: 3rem;
+  min-width: min(100%, 20rem);
+}
+
 .public-form-actions .btn {
   display: inline-flex;
   align-items: center;
@@ -92,14 +119,39 @@
   text-underline-offset: .15em;
 }
 
-.public-form-panel :is(a, button, input, select, .select2-selection):focus-visible,
+.public-form-panel :is(a, button):focus-visible,
 .public-form-errors:focus {
-  outline: 2px solid var(--list-primary);
+  outline: 2px solid var(--portal-brand);
   outline-offset: 2px;
+  box-shadow: none;
+}
+
+.public-form-panel :is(.form-control, .form-select):focus,
+.public-registration-panel .select2-container--default .select2-search--dropdown .select2-search__field:focus {
+  border-color: var(--portal-brand);
+  outline: 1px solid var(--portal-brand);
+  outline-offset: -1px;
+  box-shadow: 0 0 0 3px var(--portal-brand-soft);
+}
+
+.public-form-panel :is(.form-control, .form-select).is-invalid:focus {
+  border-color: var(--bs-form-invalid-border-color);
+  outline-color: var(--bs-form-invalid-border-color);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--bs-form-invalid-border-color) 12%, transparent);
 }
 
 .birth-date-picker {
   position: relative;
+}
+
+.birth-date-picker [data-date-picker-toggle] {
+  --bs-btn-color: var(--list-ink);
+  --bs-btn-border-color: var(--list-border);
+  --bs-btn-bg: var(--portal-control-surface);
+  --bs-btn-hover-color: var(--link-action-hover);
+  --bs-btn-hover-bg: var(--portal-teal-50);
+  --bs-btn-hover-border-color: var(--list-border);
+  border-radius: var(--list-radius);
 }
 
 .birth-date-picker [data-date-picker-toggle][hidden] {
@@ -150,12 +202,171 @@
   padding: 0;
 }
 
+.public-registration-layout {
+  --portal-shadow-soft: 0 2px 6px rgba(15, 34, 46, 0.1);
+  --list-panel-radius: 1rem;
+  max-width: none;
+}
+
+.public-registration-panel {
+  gap: var(--space-6);
+}
+
+.public-form-heading {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  padding-block-end: clamp(1rem, 2vw, 1.5rem);
+  border-bottom: 1px solid var(--list-border);
+}
+
+.public-form-heading-icon,
+.public-form-notice-icon {
+  display: grid;
+  place-items: center;
+  flex: 0 0 clamp(2.5rem, 3.5vw, 3rem);
+  aspect-ratio: 1;
+  border-radius: 1rem;
+  font-size: var(--text-lg);
+}
+
+.public-form-heading-icon {
+  background: #e9f0f2;
+  border: 1px solid #d9e4e8;
+  color: #216066;
+}
+
+.public-form-heading-copy :is(h1, h2) {
+  margin: 0;
+  font-size: clamp(1.35rem, 2.2vw, 2rem);
+  line-height: 1.15;
+}
+
+.public-form-heading-copy p {
+  margin: var(--space-1) 0 0;
+  color: var(--list-muted);
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.public-form-sidebar {
+  display: grid;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+.public-form-notice,
+.public-form-sidebar-panel {
+  --panel-padding: clamp(1rem, 1.6vw, 1.5rem);
+  border-radius: var(--list-panel-radius);
+}
+
+.public-form-notice {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-4);
+  padding: var(--panel-padding);
+  border: 1px solid #ffd968;
+  background: #fff9e9;
+  color: #8a4b23;
+  box-shadow: 0 2px 8px rgba(189, 130, 21, 0.12);
+}
+
+.public-form-notice-icon {
+  background: #ffe99b;
+  color: #9b4d13;
+}
+
+.public-form-notice h2 {
+  margin: 0 0 var(--space-1);
+  color: #713513;
+  font-size: var(--text-lg);
+  line-height: 1.25;
+}
+
+.public-form-notice p {
+  margin: 0;
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+.public-form-tip {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border: 1px dashed var(--portal-bluegray-250);
+  border-radius: var(--list-radius);
+  color: var(--list-muted);
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+.public-form-tip-muted {
+  border-style: solid;
+  background: var(--portal-control-surface);
+}
+
+.public-form-tip > .bi {
+  color: var(--link-action);
+}
+
+.public-form-search {
+  position: relative;
+}
+
+.public-form-search > .bi {
+  position: absolute;
+  inset-inline-start: var(--space-3);
+  inset-block-start: 50%;
+  transform: translateY(-50%);
+  color: var(--list-muted);
+  pointer-events: none;
+}
+
+.public-form-search .form-control {
+  padding-inline-start: var(--space-8);
+}
+
+.public-form-sidebar-panel > :empty {
+  display: none;
+}
+
+.tournament-registration-add-player-link {
+  --bs-btn-color: #146c45;
+  --bs-btn-bg: #eaf7ef;
+  --bs-btn-border-color: var(--portal-green-300);
+  --bs-btn-hover-color: #146c45;
+  --bs-btn-hover-bg: var(--portal-green-50);
+  --bs-btn-hover-border-color: var(--portal-green-300);
+  --bs-btn-active-color: #146c45;
+  --bs-btn-active-bg: var(--portal-green-50);
+  --bs-btn-active-border-color: var(--portal-green-300);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: 3rem;
+  border-radius: var(--list-radius);
+  font-weight: 600;
+}
+
+.tournament-registration-roster > :only-child {
+  grid-column: 1 / -1;
+}
+
+.public-registration-panel .public-form-actions {
+  justify-content: flex-end;
+  margin-block-start: var(--space-2);
+}
+
 .registration-team-form .select2-container--default .select2-selection--single {
   display: flex;
   align-items: center;
-  min-height: 2.75rem;
-  border-color: var(--bs-border-color);
-  border-radius: var(--bs-border-radius);
+  min-height: 3rem;
+  border-color: var(--list-border);
+  border-radius: var(--list-radius);
+  background: var(--portal-control-surface);
 }
 
 .registration-team-form .select2-container--default .select2-selection--single .select2-selection__rendered {
@@ -164,31 +375,164 @@
 }
 
 .registration-team-form .select2-container--default .select2-selection--single .select2-selection__arrow {
+  display: grid;
+  place-items: center;
   top: 50%;
   transform: translateY(-50%);
   right: var(--space-2);
+  color: var(--list-muted);
+}
+
+.registration-team-form .select2-selection__arrow b {
+  display: none;
+}
+
+.registration-team-form .select2-selection__arrow::after {
+  content: "";
+  width: .45rem;
+  height: .45rem;
+  border: solid currentColor;
+  border-width: 0 1.5px 1.5px 0;
+  transform: translateY(-.1rem) rotate(45deg);
+}
+
+.registration-team-form .select2-container--open .select2-selection__arrow::after {
+  transform: translateY(.1rem) rotate(225deg);
 }
 
 .registration-team-form .select2-container--default .select2-selection--single .select2-selection__placeholder {
-  color: var(--bs-gray-600);
+  color: var(--list-muted);
+}
+
+.registration-team-form .select2-container--default.select2-container--open .select2-selection--single {
+  border-color: var(--portal-brand-border);
+  border-radius: var(--list-radius);
+  background: var(--color-surface);
+}
+
+.registration-team-form .select2-container--default:not(.select2-container--open) .select2-selection--single:focus-visible {
+  border-color: var(--portal-brand);
+  background: var(--color-surface);
+  outline: 1px solid var(--portal-brand);
+  outline-offset: -1px;
+  box-shadow: 0 0 0 3px var(--portal-brand-soft);
 }
 
 .registration-team-form .select2-container--default .select2-selection[aria-invalid="true"] {
   border-color: var(--bs-form-invalid-border-color);
+  outline-color: var(--bs-form-invalid-border-color);
 }
 
-.public-form-panel .select2-search__field {
+.public-registration-panel .select2-dropdown {
+  padding: var(--space-2);
+  border: 1px solid var(--list-border);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+  box-shadow: 0 8px 24px var(--list-shadow);
+}
+
+.public-registration-panel .select2-dropdown--below {
+  transform: translateY(var(--space-1));
+}
+
+.public-registration-panel .select2-dropdown--above {
+  transform: translateY(calc(-1 * var(--space-1)));
+}
+
+.public-registration-panel .select2-search--dropdown {
+  padding: var(--space-1);
+}
+
+.public-registration-panel .select2-container--default .select2-search--dropdown .select2-search__field {
+  min-height: 2.75rem;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--list-border);
+  border-radius: var(--list-radius);
+  background: var(--portal-control-surface);
+  color: var(--list-ink);
+  font: inherit;
   font-size: var(--text-base);
+}
+
+.public-registration-panel .select2-results__options {
+  padding: var(--space-1);
+}
+
+.public-registration-panel .select2-results__option {
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--list-radius);
+  color: var(--list-ink);
+  overflow-wrap: anywhere;
+}
+
+.public-registration-panel .select2-results__message {
+  color: var(--list-muted);
+  font-size: var(--text-sm);
+}
+
+.public-registration-panel .select2-container--default .select2-results__option[aria-selected="true"] {
+  background: var(--list-muted-surface);
+  font-weight: 600;
+}
+
+.public-registration-panel .select2-container--default .select2-results__option--highlighted[aria-selected] {
+  background: var(--portal-teal-50);
+  color: var(--portal-brand-hover);
+  box-shadow: inset 0 0 0 1px var(--portal-brand-border);
+}
+
+.profile-form-tabs {
+  --bs-nav-pills-border-radius: var(--list-radius);
+  --bs-nav-pills-link-active-color: var(--portal-brand-hover);
+  --bs-nav-pills-link-active-bg: var(--color-surface);
+  justify-self: start;
+  gap: var(--space-1);
+  padding: var(--space-1);
+  border: 1px solid var(--list-border);
+  border-radius: var(--radius-card);
+  background: var(--list-muted-surface);
+}
+
+.profile-form-tabs .nav-link {
+  color: var(--list-muted);
+  font-weight: 600;
+}
+
+.profile-form-tabs .nav-link.active {
+  color: var(--bs-nav-pills-link-active-color);
+  box-shadow: 0 1px 3px var(--list-shadow);
+}
+
+.profile-avatar-preview {
+  display: block;
+  width: min(100%, 9.375rem);
+  aspect-ratio: 1;
+  object-fit: cover;
+  margin: 0 auto var(--space-3);
+  border-radius: var(--list-radius);
+}
+
+.profile-form-panel .public-form-actions {
+  justify-content: flex-end;
 }
 
 @media (min-width: 576px) {
   .public-form-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+
+  .profile-edit-fields {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 @media (min-width: 992px) {
-  .public-form-layout:not(.public-form-layout-closed) {
+  .profile-edit-fields {
+    grid-template-columns: minmax(0, 15rem) minmax(0, 1fr);
+    align-items: start;
+  }
+
+  .public-registration-layout:not(.public-form-layout-closed) {
     grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
   }
 

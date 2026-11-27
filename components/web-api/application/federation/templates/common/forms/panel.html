@@ -2,7 +2,11 @@
 
 {% block content %}
     <section class="portal-panel public-form-panel public-form-panel-narrow mx-auto" aria-labelledby="public-form-title">
-        <h1 id="public-form-title" class="h3 mb-0">{% block form_title %}{% endblock %}</h1>
+        <header class="public-form-heading">
+            <div class="public-form-heading-copy">
+                <h1 id="public-form-title">{% block form_title %}{% endblock %}</h1>
+            </div>
+        </header>
         {% block form_content %}{% endblock %}
     </section>
 {% endblock %}

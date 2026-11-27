@@ -7,7 +7,7 @@ from django.contrib.staticfiles import finders
 
 DIRECTORY_ROUTES = {'departments', 'arbiters', 'coaches', 'national_teams', 'sport_titles'}
 PUBLIC_FORM_ROUTES = {
-    'login', 'register_player', 'register_team', 'email_prompt', 'email_confirm',
+    'login', 'profile', 'register_player', 'register_team', 'email_prompt', 'email_confirm',
     'password_reset', 'password_reset_done', 'password_reset_confirm', 'password_reset_complete',
 }
 
@@ -26,6 +26,7 @@ def settings_context(request):
     route = request.resolver_match.url_name if request.resolver_match else ''
     return {
         "portal_ui": {
+            "account_profile": route == "profile",
             "club_directory": route == "clubs",
             "club_profile": route == "club",
             "player_profile": route == "player",
@@ -42,6 +43,7 @@ def settings_context(request):
         "federation_telegram_link": settings.FEDERATION_TELEGRAM_LINK,
         "static_asset_versions": {
             "directory_tabs": _static_asset_version("directory-tabs.js"),
+            "form_date_picker": _static_asset_version("form-date-picker.js"),
             "header": _static_asset_version("header.js"),
             "home_carousel": _static_asset_version("home-carousel.js"),
             "list_navigation": _static_asset_version("list-navigation.js"),

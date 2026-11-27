@@ -1,0 +1,11 @@
+<header class="public-form-heading">
+    {% if icon %}
+        <span class="public-form-heading-icon" aria-hidden="true"><i class="bi {{ icon }}"></i></span>
+    {% endif %}
+    <div class="public-form-heading-copy">
+        {% with tag=heading_tag|default:"h1" %}
+            <{{ tag }} id="{{ heading_id }}">{{ title }}</{{ tag }}>
+        {% endwith %}
+        {% if subtitle %}<p>{{ subtitle }}</p>{% endif %}
+    </div>
+</header>

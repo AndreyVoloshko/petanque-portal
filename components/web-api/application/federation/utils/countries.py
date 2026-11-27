@@ -11,10 +11,10 @@ EU_COUNTRIES = [
 EXCLUDED_COUNTRIES = ['RU', 'BY', 'IR']
 
 
-def get_ordered_country_choices():
+def get_ordered_country_choices(*, current_country=None):
     all_countries = [
         (code, str(name)) for code, name in countries
-        if code not in EXCLUDED_COUNTRIES
+        if code not in EXCLUDED_COUNTRIES or code == current_country
     ]
 
     ukraine = [('UA', dict(all_countries)['UA'])]

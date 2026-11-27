@@ -43,7 +43,7 @@ class RegistrationTeamForm(forms.Form):
                     attrs={
                         'class': 'player-autocomplete',
                         'data-minimum-input-length': PLAYER_SEARCH_MINIMUM_INPUT_LENGTH,
-                        'data-placeholder': _("Search athlete by first or last name"),
+                        'data-placeholder': _("First or last name"),
                     },
                 ),
                 label=label,
@@ -64,7 +64,7 @@ class RegistrationTeamForm(forms.Form):
                 attrs={
                     'class': 'player-autocomplete',
                     'data-minimum-input-length': PLAYER_SEARCH_MINIMUM_INPUT_LENGTH,
-                    'data-placeholder': _("Search coach by first or last name"),
+                    'data-placeholder': _("First or last name"),
                 },
             ),
             label=_("Coach"),

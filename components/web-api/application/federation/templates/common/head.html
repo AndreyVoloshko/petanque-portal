@@ -91,6 +91,9 @@
             <script defer src="{% static 'home-carousel.js' %}?v={{ static_asset_versions.home_carousel }}"></script>
         {% endif %}
         <script defer src="{% static 'header.js' %}?v={{ static_asset_versions.header }}"></script>
+        {% if portal_ui.player_registration or portal_ui.account_profile %}
+            <script defer src="{% static 'form-date-picker.js' %}?v={{ static_asset_versions.form_date_picker }}"></script>
+        {% endif %}
         {% if portal_ui.player_registration %}
             {% if autocaptcha_public_key %}
                 <script defer src="https://www.google.com/recaptcha/api.js?render={{ autocaptcha_public_key|urlencode }}"></script>

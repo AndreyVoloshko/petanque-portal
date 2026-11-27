@@ -1,93 +1,32 @@
 from django import forms
-from federation.models.player import Player
-from crispy_forms.helper import FormHelper
-from crispy_forms.layout import Layout, Submit, Div, HTML, Field
-from django.forms.widgets import ClearableFileInput
-from django.template.loader import render_to_string
-from django.utils.safestring import mark_safe
-from django.utils.translation import gettext_lazy as _
 from django.contrib.auth.models import User
+from django.utils.translation import gettext_lazy as _
 
+from federation.models.player import Player
+from federation.utils.countries import get_ordered_country_choices
 
-class ImageThumbnailFileInput(ClearableFileInput):
-    template = 'forms/profile/image_field.html'
 
 class PlayerForm(forms.ModelForm):
     email = forms.EmailField(label=_("Email address"), required=True)
 
     def __init__(self, *args, **kwargs):
-        super(PlayerForm, self).__init__(*args, **kwargs)
-        
-        self.fields['avatar'].widget = ImageThumbnailFileInput()
+        super().__init__(*args, **kwargs)
+        self.fields['country'].choices = get_ordered_country_choices(
+            current_country=str(self.instance.country),
+        )
+        birth_date = self.fields['birth_date']
+        birth_date.input_formats = ['%d.%m.%Y', *birth_date.input_formats]
 
         try:
             self.fields['email'].initial = self.instance.user.email
         except User.DoesNotExist:
             pass
 
-        self.helper = FormHelper()
-        self.helper.form_method = 'post'
-        self.helper.form_action = '/profile/#profile'
-
-        self.helper.layout = Layout(
-            Div(
-                Div(
-                    Field('avatar', template="forms/profile/image_field.html",
-                          avatar=self.instance.avatar,
-                          attrs={'class': 'form-control', 'avatar': self.instance.avatar},
-                          widget=ImageThumbnailFileInput()
-                    ),
-                    HTML('{% include "forms/profile/insurance_status.html" with player=profile_form.instance %}'),
-                    css_class="col-lg-2"
-                ),
-                Div(
-                    Div(
-                        Div('name', css_class="col-lg-4"),
-                        Div('surname', css_class="col-lg-4"),
-                        Div('second_name', css_class="col-lg-4"),
-                        css_class="row"
-                    ),
-                    Div(
-                        Div('email', css_class="col-lg-4"),
-                        Div('gender', css_class="col-lg-4"),
-                        Div('birth_date', css_class="col-lg-4"),
-                        css_class="row"
-                    ),
-                    Div(
-                        Div('current_club', css_class="col-lg-6"),
-                        Div('country', css_class="col-lg-6"),
-                        css_class="row"
-                    ),
-                    Div(
-                        Div('facebook', css_class="col-lg-6"),
-                        Div('instagram', css_class="col-lg-6"),
-                        css_class="row"
-                    ),
-                    Div(
-                        Div('twitter', css_class="col-lg-6"),
-                        Div('website', css_class="col-lg-6"),
-                        css_class="row"
-                    ),
-                    css_class="col-lg-10"
-                ),
-                css_class="row"
-            ),
-            Div(
-                Submit('submit', _('Save'), css_class='btn btn-success'),
-                css_class="col-lg-12 text-center mb-3"
-            )
-        )
-
     def save(self, *args, **kwargs):
-      """
-      Update the primary email address on the related User object as well.
-      """
-      u = self.instance.user
-      u.email = self.cleaned_data['email']
-      u.save()
-      profile = super(PlayerForm, self).save(*args,**kwargs)
-      return profile
-
+        user = self.instance.user
+        user.email = self.cleaned_data['email']
+        user.save()
+        return super().save(*args, **kwargs)
 
     class Meta:
         model = Player
@@ -109,7 +48,7 @@ class PlayerForm(forms.ModelForm):
             "name": _("First name"),
             "surname": _("Last name"),
             "second_name": _("Middle name"),
-            "birth_date": _("Date of birth (dd.mm.yyyy)"),
+            "birth_date": _("Date of birth"),
             "current_club": _("Club"),
             "country": _("Country"),
             "gender": _("Gender"),
@@ -119,5 +58,8 @@ class PlayerForm(forms.ModelForm):
             "website": _("Personal website"),
         }
         widgets = {
-            'avatar': ImageThumbnailFileInput,
+            'birth_date': forms.DateInput(format='%d.%m.%Y'),
+        }
+        help_texts = {
+            'birth_date': _("Use DD.MM.YYYY."),
         }

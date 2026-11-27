@@ -813,13 +813,20 @@ class PlayerRatingWindowTests(TestCase):
 
 class PlayerProfileFormTests(TestCase):
     def test_profile_form_layout_renders_every_bound_field(self):
-        form = PlayerForm()
-        layout_fields = {
-            pointer.name
-            for pointer in form.helper.layout.get_field_names()
-        }
+        user = self.create_player_with_insurance('layout-profile-player')
+        self.client.force_login(user)
+        self.client.cookies['django_language'] = 'en'
 
-        self.assertEqual(set(form.fields), layout_fields)
+        response = self.client.get('/profile/')
+        profile_form = response.context['profile_form']
+        registration = self.client.get('/register/player/').context['player_registration_form']
+
+        self.assertContains(response, 'public-form-panel')
+        self.assertContains(response, 'form-date-picker.js')
+        self.assertNotContains(response, 'style-v2.css')
+        for field in profile_form:
+            self.assertContains(response, f'name="{field.html_name}"', count=1)
+        self.assertEqual(profile_form.fields['country'].choices, registration.fields['country'].choices)
 
     def create_player_with_insurance(self, username, insurance_expiration_date=None):
         user = User.objects.create_user(username=username, password='Pass1234!')
@@ -2765,8 +2772,7 @@ class TeamRegistrationCoachPersistenceTests(TestCase):
         response = self.client.get(f'/register/team/{tournament.pk}')
 
         self.assertEqual(response.status_code, 200)
-        self.assertContains(response, 'name="coach"')
-        self.assertContains(response, "Пошук тренера за ім&#x27;ям або прізвищем")
+        self.assertRegex(response.content.decode(), r'<select name="coach"[^>]* data-placeholder="Ім&#x27;я або прізвище"')
 
 
 @override_settings(
