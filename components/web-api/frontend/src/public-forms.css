@@ -360,6 +360,16 @@
   margin-block-start: var(--space-2);
 }
 
+.registration-team-form .public-form-field {
+  position: relative;
+}
+
+@media (pointer: fine) {
+  .registration-team-form .public-form-field > .select2-container--open {
+    width: 100%;
+  }
+}
+
 .registration-team-form .select2-container--default .select2-selection--single {
   display: flex;
   align-items: center;
@@ -436,6 +446,8 @@
 }
 
 .public-registration-panel .select2-dropdown--above {
+  display: flex;
+  flex-direction: column-reverse;
   transform: translateY(calc(-1 * var(--space-1)));
 }
 
@@ -456,6 +468,10 @@
 
 .public-registration-panel .select2-results__options {
   padding: var(--space-1);
+}
+
+.public-registration-panel .select2-dropdown--below .select2-results__options {
+  max-height: min(12.5rem, var(--roster-results-max-height, 12.5rem));
 }
 
 .public-registration-panel .select2-results__option {
