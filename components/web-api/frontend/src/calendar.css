@@ -35,6 +35,22 @@
   min-width: 2.75rem;
   min-height: 2.75rem;
   border-radius: var(--list-radius);
+  font-weight: 600;
+}
+
+.calendar-actions .btn-primary {
+  --bs-btn-bg: var(--portal-brand);
+  --bs-btn-border-color: var(--portal-brand);
+  --bs-btn-hover-bg: var(--portal-brand-hover);
+  --bs-btn-hover-border-color: var(--portal-brand-hover);
+}
+
+.calendar-actions .btn-outline-primary {
+  --bs-btn-color: var(--portal-brand-hover);
+  --bs-btn-bg: var(--portal-teal-50);
+  --bs-btn-border-color: var(--portal-bluegray-250);
+  --bs-btn-hover-bg: var(--portal-brand-hover);
+  --bs-btn-hover-border-color: var(--portal-brand-hover);
 }
 
 .calendar-month-panel {
@@ -52,8 +68,8 @@
 }
 
 .calendar-grid th {
-  background: var(--list-muted-surface);
-  color: var(--list-muted);
+  background: var(--portal-sky-50);
+  color: var(--list-ink);
   text-align: center;
   font-size: var(--text-sm);
   padding: var(--space-2) var(--space-1);
@@ -70,12 +86,13 @@
   border-inline-end: 0;
 }
 
-.calendar-cell-blank {
+.calendar-cell-blank,
+.calendar-grid td:nth-child(n + 6) {
   background: var(--list-muted-surface);
 }
 
-.calendar-cell-today {
-  background: var(--list-accent-surface);
+.calendar-grid td.calendar-cell-today {
+  background: var(--portal-sky-100);
 }
 
 .calendar-day-number,
@@ -117,6 +134,11 @@
   color: var(--list-surface);
 }
 
+.calendar-day-link:hover,
+.calendar-day-link:focus-visible {
+  background: var(--portal-sky-100);
+}
+
 .calendar-day-dot {
   width: .35rem;
   height: .35rem;
@@ -136,23 +158,40 @@
 }
 
 .calendar-grid-event {
+  --calendar-event-bg: var(--portal-sky-100);
+  --calendar-event-border: var(--portal-sky-900);
+  --calendar-event-text: var(--portal-sky-950);
   display: block;
-  padding: var(--space-1) var(--space-2);
+  padding: var(--space-2);
+  border-inline-start: 3px solid var(--calendar-event-border);
   border-radius: var(--list-radius);
-  background: var(--list-muted-surface);
-  color: var(--list-page-accent);
+  background: var(--calendar-event-bg);
+  color: var(--calendar-event-text);
   font-size: var(--text-sm);
-  line-height: 1.35;
+  font-weight: 600;
+  line-height: 1.4;
   overflow-wrap: anywhere;
 }
 
-.calendar-grid-event[data-rating],
-.calendar-event-tag {
-  background: var(--list-accent-surface);
-  color: var(--list-page-accent);
+.calendar-grid-event[data-rating] {
+  --calendar-event-bg: var(--rating-age-bg);
+  --calendar-event-border: var(--list-warning);
+  --calendar-event-text: var(--list-warning);
 }
 
-.calendar-order,
+.calendar-grid-event:hover {
+  background: color-mix(in srgb, var(--calendar-event-border) 10%, var(--calendar-event-bg));
+  color: var(--calendar-event-text);
+  text-decoration: underline;
+}
+
+.calendar-list-month {
+  margin: 0 0 var(--space-2);
+  padding-bottom: var(--space-3);
+  border-bottom: 1px solid var(--list-border);
+  color: var(--list-text);
+}
+
 .calendar-event-date,
 .calendar-event-meta {
   color: var(--list-muted);
@@ -188,8 +227,7 @@
   border-radius: var(--list-radius);
 }
 
-.calendar-event-row:hover,
-.calendar-grid-event:hover {
+.calendar-event-row:hover {
   background: var(--list-accent-surface);
 }
 
@@ -197,6 +235,10 @@
 .calendar-agenda-day:focus-visible {
   outline: 2px solid var(--portal-brand);
   outline-offset: 2px;
+}
+
+.calendar-page .calendar-day-link:focus-visible {
+  outline-offset: -2px;
 }
 
 .calendar-event-date {
@@ -222,10 +264,33 @@
 .calendar-event-tag {
   padding-inline: var(--space-2);
   border-radius: var(--list-radius);
+  background: var(--list-accent-surface);
+  color: var(--list-page-accent);
+}
+
+.calendar-event-tag-rating {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-1) var(--space-2);
+  border: 1px solid var(--rating-age-border);
+  background: var(--rating-age-bg);
+  color: var(--list-warning);
+  font-weight: 700;
 }
 
 .calendar-event-arrow {
   color: var(--list-muted);
+}
+
+@media (max-width: 420px) {
+  .calendar-page > .calendar-page-header > .calendar-actions {
+    width: 100%;
+  }
+
+  .calendar-page > .calendar-page-header > .calendar-actions .btn {
+    flex: 1;
+  }
 }
 
 @media (min-width: 768px) {

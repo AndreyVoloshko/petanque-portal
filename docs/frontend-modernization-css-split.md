@@ -454,7 +454,7 @@ Observed transfer uses the median of three complete cold Chromium loads per rout
 
 ## Calendar
 
-The Calendar migration compares Forms at `47030c1` with Django-rendered Month and List views. The month grid shows event names on desktop and links from dates to the agenda on smaller screens. List uses the shared pagination and sorts the public competition catalog by start date and time, newest first. Both views use the Bootstrap theme, portal panels, and shared spacing and color tokens.
+The Calendar migration compares Forms at `47030c1` with Django-rendered Month and List views. The month grid shows event names on desktop and links from dates to the agenda on smaller screens. The list starts with the current month, groups events by start month, and uses shared pagination in ascending date and time order. Both views use the Bootstrap theme, portal panels, and shared spacing and color tokens. On the grid, an award icon and a warm accent identify rated events. The list uses the same accent for the rating badge.
 
 ### Authored stylesheets
 
@@ -463,7 +463,7 @@ The inventory counts the two authored static stylesheets and all frontend source
 | Authored source | Forms | Calendar | Change |
 | --- | ---: | ---: | ---: |
 | `style-v2.css` | 870 lines / 17,031 B | 870 lines / 17,031 B | 0 lines / 0 B |
-| All authored CSS and SCSS | 10,621 lines / 224,521 B | 10,876 lines / 229,313 B | +255 lines / +4,792 B |
+| All authored CSS and SCSS | 10,621 lines / 224,521 B | 10,941 lines / 231,182 B | +320 lines / +6,661 B |
 
 ### Assets by route
 
@@ -482,8 +482,8 @@ These estimates compress each first-party asset independently at gzip level 9. T
 | Route | Raw CSS | Estimated gzip CSS | Raw JavaScript | Estimated gzip JavaScript |
 | --- | ---: | ---: | ---: | ---: |
 | Forms baseline | 276,503 B | 41,570 B | 18,039 B | 4,536 B |
-| Month | 258,807 B | 38,309 B | 8,429 B | 2,343 B |
-| List | 262,083 B | 39,296 B | 8,429 B | 2,343 B |
+| Month | 260,470 B | 38,622 B | 8,429 B | 2,343 B |
+| List | 263,746 B | 39,609 B | 8,429 B | 2,343 B |
 
 ### Observed browser transfer
 
@@ -491,13 +491,13 @@ Each result is the median of three cold Chrome loads at `http://localhost:60102/
 
 | Route | Viewport | CSS transfer | JavaScript transfer |
 | --- | ---: | ---: | ---: |
-| Month | 390 px | 57,521 → 53,513 B (−7.0%) | 124,955 → 24,556 B (−80.3%) |
-| Month | 1440 px | 57,575 → 53,497 B (−7.1%) | 124,918 → 24,583 B (−80.3%) |
-| List | 390 px | 57,521 → 54,989 B (−4.4%) | 124,955 → 24,563 B (−80.3%) |
-| List | 1440 px | 57,575 → 54,989 B (−4.5%) | 124,918 → 24,562 B (−80.3%) |
+| Month | 390 px | 57,521 → 53,725 B (−6.6%) | 124,955 → 24,588 B (−80.3%) |
+| Month | 1440 px | 57,575 → 53,717 B (−6.7%) | 124,918 → 24,598 B (−80.3%) |
+| List | 390 px | 57,521 → 55,305 B (−3.9%) | 124,955 → 24,543 B (−80.4%) |
+| List | 1440 px | 57,575 → 55,199 B (−4.1%) | 124,918 → 24,554 B (−80.3%) |
 
 ### Verification
 
 - The Vite and Docker Compose builds succeeded. The Calendar smoke checks used the existing PostgreSQL service and its data.
-- Chrome checks at 320, 390, 768, 1200, and 1440 px covered Ukrainian and English, date navigation by keyboard, mobile agenda links, newest-first paging, and asset loading. The 320 px check ran with JavaScript disabled.
-- All 57 targeted Django tests passed. Calendar cases covered leap day, multi-day events across months, public event eligibility, safe month bounds, stable list sorting and pagination, and route-specific assets. The existing JSON endpoint returned the requested event range on the local stack.
+- Chrome checks at 320, 390, 768, 1200, and 1440 px covered Ukrainian and English, previous, next, and Today by keyboard, mobile agenda links, chronological month groups, compact date ranges, rating badge readability, and asset loading. The 320 px navigation check ran with JavaScript disabled.
+- All 59 targeted Django tests passed. Calendar cases covered leap day, multi-day events across months, public event eligibility, safe month bounds, chronological sorting and pagination, an empty current month, localized date formats, and route-specific assets. The existing JSON endpoint returned the requested event range on the local stack.

@@ -3,19 +3,21 @@
 <section class="portal-panel calendar-month-panel" aria-labelledby="calendar-month-title">
     <header class="calendar-page-header mb-3">
         <h2 class="h4 mb-0" id="calendar-month-title">{{ calendar_month|date:"F Y" }}</h2>
-        <div class="calendar-actions">
+        <nav class="calendar-actions" aria-labelledby="calendar-month-title">
             {% if previous_month %}
                 <a class="btn btn-outline-primary" href="{{ calendar_url }}?month={{ previous_month|date:'Y-m' }}" aria-label="{% trans 'Previous month' %}">
                     <i class="bi bi-chevron-left" aria-hidden="true"></i>
                 </a>
             {% endif %}
-            <a class="btn btn-outline-primary" href="{{ calendar_url }}">{% trans "Today" %}</a>
+            <a class="btn btn-primary" href="{{ calendar_url }}">
+                <i class="bi bi-calendar-check" aria-hidden="true"></i> {% trans "Today" %}
+            </a>
             {% if next_month %}
                 <a class="btn btn-outline-primary" href="{{ calendar_url }}?month={{ next_month|date:'Y-m' }}" aria-label="{% trans 'Next month' %}">
                     <i class="bi bi-chevron-right" aria-hidden="true"></i>
                 </a>
             {% endif %}
-        </div>
+        </nav>
     </header>
 
     <table class="calendar-grid" aria-labelledby="calendar-month-title">
@@ -43,6 +45,7 @@
                                         {% for tournament in day.events %}
                                             <li>
                                                 <a class="calendar-grid-event" href="{% url 'tournament' id=tournament.pk %}"{% if tournament.is_goes_to_rating %} data-rating{% endif %}>
+                                                    {% if tournament.is_goes_to_rating %}<i class="bi bi-award" aria-hidden="true"></i>{% endif %}
                                                     {{ tournament.get_display_name }}
                                                     {% if tournament.is_goes_to_rating %}<span class="visually-hidden">({% trans "Rating tournament" %})</span>{% endif %}
                                                 </a>

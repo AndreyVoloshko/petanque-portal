@@ -67,9 +67,13 @@ def tournaments_calendar(request):
     }
 
     if calendar_view == 'list':
-        tournaments = Tournament.public_queryset().order_by('-start_date', '-start_time', '-pk')
+        current_month = today.replace(day=1)
+        tournaments = Tournament.public_queryset().filter(start_date__gte=current_month).order_by(
+            'start_date', 'start_time', 'pk',
+        )
         page = Paginator(tournaments, 25).get_page(request.GET.get('page'))
         context.update({
+            'current_month': current_month,
             'page_obj': page,
             'pagination_summary': _('Показано %(start)s–%(end)s з %(total)s турнірів') % {
                 'start': page.start_index(),

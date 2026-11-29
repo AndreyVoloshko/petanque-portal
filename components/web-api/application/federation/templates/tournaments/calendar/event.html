@@ -3,10 +3,21 @@
     <a class="calendar-event-row{% if show_date %} calendar-event-row-dated{% endif %}" href="{% url 'tournament' id=tournament.pk %}">
         {% if show_date %}
             <span class="calendar-event-date">
-                <time datetime="{{ tournament.start_date|date:'Y-m-d' }}">{{ tournament.start_date|date:"j E Y" }}</time>
-                {% if tournament.end_date and tournament.end_date > tournament.start_date %}
-                    <span>– <time datetime="{{ tournament.end_date|date:'Y-m-d' }}">{{ tournament.end_date|date:"j E Y" }}</time></span>
-                {% endif %}
+                {% with start=tournament.start_date end=tournament.end_date %}
+                    {% if end and end > start %}
+                        {% if start.year != end.year %}
+                            <time datetime="{{ start|date:'Y-m-d' }}">{{ start|date:"j E Y" }}</time>
+                            <span>– <time datetime="{{ end|date:'Y-m-d' }}">{{ end|date:"j E Y" }}</time></span>
+                        {% elif start.month != end.month %}
+                            <time datetime="{{ start|date:'Y-m-d' }}">{{ start|date:"j E" }}</time> –
+                            <time datetime="{{ end|date:'Y-m-d' }}">{{ end|date:"j E" }}</time>
+                        {% else %}
+                            <time datetime="{{ start|date:'Y-m-d' }}">{{ start.day }}</time>–<time datetime="{{ end|date:'Y-m-d' }}">{{ end|date:"j E" }}</time>
+                        {% endif %}
+                    {% else %}
+                        <time datetime="{{ start|date:'Y-m-d' }}">{{ start|date:"j E" }}</time>
+                    {% endif %}
+                {% endwith %}
             </span>
         {% endif %}
         <span class="calendar-event-copy">
@@ -14,7 +25,12 @@
             {% if tournament.place or tournament.is_goes_to_rating or tournament.is_ukrainian_league or tournament.is_b_tournament %}
                 <span class="calendar-event-meta">
                     {% if tournament.place %}<span><i class="bi bi-geo-alt" aria-hidden="true"></i> {{ tournament.place }}</span>{% endif %}
-                    {% if tournament.is_goes_to_rating %}<span class="calendar-event-tag">{% trans "Rating tournament" %}</span>{% endif %}
+                    {% if tournament.is_goes_to_rating %}
+                        <span class="calendar-event-tag calendar-event-tag-rating">
+                            <i class="bi bi-award" aria-hidden="true"></i>
+                            {% trans "Rating tournament" %}
+                        </span>
+                    {% endif %}
                     {% if tournament.is_ukrainian_league %}<span class="calendar-event-tag">{% trans "Ukrainian league" %}</span>{% endif %}
                     {% if tournament.is_b_tournament %}<span class="calendar-event-tag">{% trans "B tournament" %}</span>{% endif %}
                 </span>

@@ -3836,9 +3836,6 @@ msgstr "Увімкніть JavaScript, щоб шукати гравців."
 msgid "Calendar view"
 msgstr "Вигляд календаря"
 
-msgid "Newest first"
-msgstr "Спочатку найновіші"
-
 #, python-format
 msgid "View competitions on %(date)s"
 msgstr "Переглянути змагання за %(date)s"

@@ -3721,9 +3721,6 @@ msgstr "Enable JavaScript to search for athletes."
 msgid "Calendar view"
 msgstr "Calendar view"
 
-msgid "Newest first"
-msgstr "Newest first"
-
 #, python-format
 msgid "View competitions on %(date)s"
 msgstr "View competitions on %(date)s"

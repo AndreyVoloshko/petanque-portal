@@ -1,6 +1,7 @@
 from datetime import date, time
 from unittest.mock import patch
 
+from django.conf import settings
 from django.test import TestCase
 from django.urls import reverse
 
@@ -57,25 +58,40 @@ class TournamentCalendarTests(TestCase):
         self.assertIsNone(last.context['next_month'])
         self.assertContains(last, 'data-date="9999-12-31"')
 
-    def test_list_has_stable_newest_first_order_and_links_preserve_the_view(self):
-        older = self.create_tournament('Older', date(2024, 1, 1))
-        morning = self.create_tournament('Morning', date(2024, 1, 2), start_time=time(9))
-        later = self.create_tournament('Later', date(2024, 1, 2), start_time=time(13))
-        same_time = self.create_tournament('Same time', date(2024, 1, 2), start_time=time(13))
-        self.create_tournament('Unprocessed old event', date(2024, 1, 5), processed=False)
-        for day in range(3, 28):
-            self.create_tournament(f'Event {day}', date(2024, 2, day))
+    @patch('federation.views.calendar.timezone.localdate', return_value=date(2026, 11, 29))
+    def test_list_starts_in_current_month_and_preserves_order_across_pages(self, _localdate):
+        self.create_tournament('Previous month event', date(2026, 10, 31))
+        first = self.create_tournament('First of the month', date(2026, 11, 1))
+        morning = self.create_tournament('Morning', date(2026, 11, 29), start_time=time(9))
+        later = self.create_tournament('Later', date(2026, 11, 29), start_time=time(13))
+        same_time = self.create_tournament('Same time', date(2026, 11, 29), start_time=time(13))
+        december = [self.create_tournament(f'Event {day}', date(2026, 12, day)) for day in range(1, 26)]
 
-        params = {'view': 'list', 'month': '2024-01'}
+        params = {'view': 'list', 'month': '2026-10'}
         response = self.client.get(self.path, params)
-        self.assertContains(response, 'view=list&amp;month=2024-01&amp;page=2')
-        self.assertContains(response, f'href="{self.path}?month=2024-01"')
+        self.assertNotContains(response, 'Previous month event')
+        self.assertContains(response, 'id="calendar-list-2026-11"')
+        self.assertContains(response, 'id="calendar-list-2026-12"')
+        self.assertContains(response, 'view=list&amp;month=2026-10&amp;page=2')
+        self.assertContains(response, f'href="{self.path}?month=2026-10"')
+        self.assertEqual(list(response.context['page_obj']), [first, morning, later, same_time, *december[:21]])
 
         second = self.client.get(self.path, {**params, 'page': 2})
-        self.assertEqual(
-            [event.pk for event in second.context['page_obj']],
-            [same_time.pk, later.pk, morning.pk, older.pk],
-        )
+        self.assertNotContains(second, 'id="calendar-list-2026-11"')
+        self.assertContains(second, 'id="calendar-list-2026-12"')
+        self.assertEqual(list(second.context['page_obj']), december[21:])
+
+    @patch('federation.views.calendar.timezone.localdate', return_value=date(2026, 11, 29))
+    def test_list_shows_empty_current_month_before_future_events(self, _localdate):
+        self.create_tournament('January cup', date(2027, 1, 10))
+        self.client.cookies[settings.LANGUAGE_COOKIE_NAME] = 'en'
+
+        response = self.client.get(self.path, {'view': 'list'})
+
+        self.assertContains(response, 'No competitions this month.')
+        self.assertContains(response, 'id="calendar-list-2026-11">November 2026</h2>')
+        self.assertContains(response, 'id="calendar-list-2027-01">January 2027</h2>')
+        self.assertNotContains(response, 'id="calendar-list-2026-12"')
 
     def test_calendar_modes_only_load_their_own_styles(self):
         for view in ('month', 'list'):
@@ -85,3 +101,37 @@ class TournamentCalendarTests(TestCase):
                 for asset in ('style-v2.css', 'portal-ui.js', 'jquery', 'fullcalendar'):
                     self.assertNotContains(response, asset)
                 self.assertEqual('/static/vite/assets/list-ui-' in response.content.decode(), view == 'list')
+
+    def test_calendar_list_formats_date_ranges_in_both_languages(self):
+        self.create_tournament('Same month', date(2026, 11, 29), date(2026, 11, 30))
+        self.create_tournament('Next year', date(2027, 11, 29), date(2027, 11, 30))
+        self.create_tournament('Across months', date(2026, 11, 30), date(2026, 12, 1))
+        self.create_tournament('Across years', date(2026, 12, 31), date(2027, 1, 1))
+        self.create_tournament('One day', date(2027, 1, 2))
+
+        for language, november, december, january in (
+            ('uk', 'листопада', 'грудня', 'січня'),
+            ('en', 'November', 'December', 'January'),
+        ):
+            with self.subTest(language=language):
+                self.client.cookies[settings.LANGUAGE_COOKIE_NAME] = language
+                with patch('federation.views.calendar.timezone.localdate', return_value=date(2026, 11, 29)):
+                    response = self.client.get(self.path, {'view': 'list'})
+                self.assertContains(
+                    response,
+                    '<time datetime="2026-11-29">29</time>'
+                    f'–<time datetime="2026-11-30">30 {november}</time>',
+                )
+                self.assertContains(
+                    response,
+                    '<time datetime="2027-11-29">29</time>'
+                    f'–<time datetime="2027-11-30">30 {november}</time>',
+                )
+                for iso_date, label in (
+                    ('2026-11-30', f'30 {november}'),
+                    ('2026-12-01', f'1 {december}'),
+                    ('2026-12-31', f'31 {december} 2026'),
+                    ('2027-01-01', f'1 {january} 2027'),
+                    ('2027-01-02', f'2 {january}'),
+                ):
+                    self.assertContains(response, f'<time datetime="{iso_date}">{label}</time>')

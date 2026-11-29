@@ -16,22 +16,26 @@
     </header>
 
     {% if calendar_view == 'list' %}
-        <section class="portal-panel" aria-labelledby="calendar-list-title">
-            <header class="calendar-page-header mb-3">
-                <h2 class="h4 mb-0" id="calendar-list-title">{% trans "Competitions" %}</h2>
-                <p class="calendar-order mb-0">{% trans "Newest first" %}</p>
-            </header>
-            {% if page_obj.object_list %}
+        {% regroup page_obj by start_date|date:"Y-m" as months %}
+        {% if page_obj.number == 1 and months.0.grouper != current_month|date:"Y-m" %}
+            <section class="portal-panel" aria-labelledby="calendar-list-{{ current_month|date:'Y-m' }}">
+                <h2 class="calendar-list-month h4" id="calendar-list-{{ current_month|date:'Y-m' }}">{{ current_month|date:"F Y" }}</h2>
+                <p class="mb-0">{% trans "No competitions this month." %}</p>
+            </section>
+        {% endif %}
+        {% for month in months %}
+            <section class="portal-panel" aria-labelledby="calendar-list-{{ month.grouper }}">
+                <h2 class="calendar-list-month h4" id="calendar-list-{{ month.grouper }}">{{ month.list.0.start_date|date:"F Y" }}</h2>
                 <ul class="calendar-event-list">
-                    {% for tournament in page_obj %}
+                    {% for tournament in month.list %}
                         {% include "tournaments/calendar/event.html" with tournament=tournament show_date=True only %}
                     {% endfor %}
                 </ul>
-                {% include "common/list/pagination.html" %}
-            {% else %}
-                <p class="mb-0">{% trans "No competitions found" %}</p>
-            {% endif %}
-        </section>
+                {% if forloop.last %}
+                    {% include "common/list/pagination.html" %}
+                {% endif %}
+            </section>
+        {% endfor %}
     {% else %}
         {% include "tournaments/calendar/month.html" %}
     {% endif %}

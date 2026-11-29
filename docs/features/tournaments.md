@@ -109,9 +109,13 @@ different month. The grid includes every date a competition spans, including
 the last date and dates that cross a month boundary. On phones and tablets,
 dates with events link to the day's entries below the grid.
 
-Use `?view=list` for all public competitions sorted by start date and time, newest
-first, with 25 per page. Switching views preserves the selected month. Both
-views work without JavaScript and link to the competition detail pages.
+Use `?view=list` for public competitions that start in the current month or
+later. The list groups events by start month and orders them by ascending start
+date and time, with up to 25 entries per page. The first page shows the current
+month even when it has no events. Single days and same-month ranges use short
+dates because the year is in the group heading. Switching views preserves the
+month selected in the grid. Both views work without JavaScript and link to the
+competition detail pages.
 
 The calendar view lives in `views/calendar.py`. The JSON feed at
 `/api/tournaments/list/` continues to accept `start` and `end` in
