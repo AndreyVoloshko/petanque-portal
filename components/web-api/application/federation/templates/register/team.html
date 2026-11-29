@@ -84,6 +84,7 @@
                     {% trans "Before creating a new athlete, try searching in both Cyrillic and Latin spelling." as search_message %}
                     {% include "common/forms/notice.html" with heading_id="registration-search-title" title=search_title message=search_message icon="bi-search" only %}
                     <div class="portal-panel public-form-panel public-form-sidebar-panel">
+                        {% include "register/_player_lookup.html" only %}
                         <a href="{% url 'register_player' %}" target="_blank" rel="noopener"
                            class="btn tournament-registration-add-player-link">
                             <i class="bi bi-person-plus" aria-hidden="true"></i>

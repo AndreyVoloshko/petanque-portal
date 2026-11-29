@@ -1,0 +1,17 @@
+{% load i18n %}
+<div>
+    <label class="form-label fw-semibold" for="player-existence-search">{% trans "First or last name" %}</label>
+    <div class="public-form-search">
+        <i class="bi bi-search" aria-hidden="true"></i>
+        <input class="form-control" id="player-existence-search" type="search" autocomplete="off"
+               placeholder="{% trans 'e.g. Kozak / Козак' %}"
+               aria-controls="player-existence-results"
+               data-search-url="{% url 'api_players_list' %}"
+               data-found="{% trans 'Found in the database' %}"
+               data-no-results="{% trans 'Nothing found. Try another spelling or register a new player.' %}"
+               data-searching="{% trans 'Searching...' %}"
+               data-error="{% trans 'Could not check the database. Try again.' %}">
+    </div>
+</div>
+<p id="player-existence-status" class="form-text mb-0" role="status"></p>
+<div id="player-existence-results" class="list-group list-group-flush"></div>

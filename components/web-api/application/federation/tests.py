@@ -2395,6 +2395,7 @@ class PlayerRegistrationRedesignTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, 'public-form-panel')
         self.assertContains(response, 'player-registration.js')
+        self.assertContains(response, 'player-lookup.js')
         self.assertNotContains(response, 'style-v2.css')
         self.assertNotContains(response, 'jquery')
         self.assertContains(response, 'id="player-existence-search"')
@@ -2508,6 +2509,8 @@ class TeamRegistrationRedesignTests(TestCase):
         self.assertContains(response, 'team-registration.js')
         self.assertContains(response, 'jquery@3.6.0')
         self.assertContains(response, 'select2.min.js')
+        self.assertContains(response, 'player-lookup.js')
+        self.assertContains(response, 'id="player-existence-search" type="search"')
         self.assertContains(response, 'tournament-registration-add-player-link')
         self.assertContains(response, '1 гравець')
         self.assertContains(response, 'Польща')
@@ -2523,6 +2526,8 @@ class TeamRegistrationRedesignTests(TestCase):
         self.assertNotContains(closed, 'jquery')
         self.assertNotContains(closed, 'select2.min')
         self.assertNotContains(closed, 'team-registration.js')
+        self.assertNotContains(closed, 'player-lookup.js')
+        self.assertNotContains(closed, 'id="player-existence-search"')
 
     def test_team_registration_fields_render_capitan_first(self):
         start_date = (timezone.now() + timedelta(days=30)).date()

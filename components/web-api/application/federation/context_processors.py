@@ -50,6 +50,7 @@ def settings_context(request):
             "home_carousel": _static_asset_version("home-carousel.js"),
             "list_navigation": _static_asset_version("list-navigation.js"),
             "portal_ui": _static_asset_version('portal-ui.js'),
+            "player_lookup": _static_asset_version("player-lookup.js"),
             "player_registration": _static_asset_version("player-registration.js"),
             "team_registration": _static_asset_version("team-registration.js"),
             "style_v2": _static_asset_version('style-v2.css'),
