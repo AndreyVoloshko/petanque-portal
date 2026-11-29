@@ -42,7 +42,7 @@ Desktop and phone CSS Coverage on the baseline helped locate styles the pilot an
 
 ## Optional scripts
 
-The home page skips DataTables. Home, tournaments, and both ratings lists skip the Facebook SDK, which they had loaded without an embed. FullCalendar loads with the calendar template, where it renders the calendar and fetches events.
+At this checkpoint, the home page skipped DataTables. Home, tournaments, and both ratings lists skipped the Facebook SDK, which they had loaded without an embed. The calendar still used FullCalendar to render the grid and fetch events. See [Calendar](#calendar) for the later migration.
 
 The medians below use three Chromium loads per width with caching disabled. They compare `93baf58` with this follow-up. The tournament URL was `/tournaments/?period=past&per_page=5`.
 
@@ -451,3 +451,53 @@ Observed transfer uses the median of three complete cold Chromium loads per rout
 | Open tournament registration | 1440 px | 68,589 → 62,191 B (−9.3%) | 72,023 → 27,472 B (−61.9%) |
 | Closed tournament registration | 390 px | 66,709 → 62,185 B (−6.8%) | 55,539 → 24,589 B (−55.7%) |
 | Closed tournament registration | 1440 px | 66,855 → 62,161 B (−7.0%) | 55,430 → 24,552 B (−55.7%) |
+
+## Calendar
+
+The Calendar migration compares Forms at `47030c1` with Django-rendered Month and List views. The month grid shows event names on desktop and links from dates to the agenda on smaller screens. List uses the shared pagination and sorts the public competition catalog by start date and time, newest first. Both views use the Bootstrap theme, portal panels, and shared spacing and color tokens.
+
+### Authored stylesheets
+
+The inventory counts the two authored static stylesheets and all frontend source CSS and SCSS. Vendored and generated stylesheets are excluded. The legacy stylesheet contained no rules specific to the old calendar, so removing its Calendar include required zero source deletions.
+
+| Authored source | Forms | Calendar | Change |
+| --- | ---: | ---: | ---: |
+| `style-v2.css` | 870 lines / 17,031 B | 870 lines / 17,031 B | 0 lines / 0 B |
+| All authored CSS and SCSS | 10,621 lines / 224,521 B | 10,876 lines / 229,313 B | +255 lines / +4,792 B |
+
+### Assets by route
+
+All rows include the same shared Bootstrap theme, shell, flag icon and Bootstrap Icons stylesheets, Bootstrap bundle, and `header.js`.
+
+| Route | Additional CSS | Additional JavaScript |
+| --- | --- | --- |
+| Forms baseline `/calendar/` | `style-v2.css`, `tournament-badges.css` | `portal-ui.js`, jQuery 3.6.0, FullCalendar 6.1.15, inline initialization and feed request |
+| Month `/calendar/` | `calendar.css` | — |
+| List `/calendar/?view=list` | `calendar.css`, `list-ui.css` | — |
+
+### First-party gzip estimates
+
+These estimates compress each first-party asset independently at gzip level 9. They exclude CDN responses, inline code, and HTTP overhead.
+
+| Route | Raw CSS | Estimated gzip CSS | Raw JavaScript | Estimated gzip JavaScript |
+| --- | ---: | ---: | ---: | ---: |
+| Forms baseline | 276,503 B | 41,570 B | 18,039 B | 4,536 B |
+| Month | 258,807 B | 38,309 B | 8,429 B | 2,343 B |
+| List | 262,083 B | 39,296 B | 8,429 B | 2,343 B |
+
+### Observed browser transfer
+
+Each result is the median of three cold Chrome loads at `http://localhost:60102/` with Ukrainian locale, a 900 px viewport height, and the cache disabled. Chrome DevTools Protocol counted the transfer for completed stylesheet and script requests, including CDN assets. List shares the Forms Month baseline for comparison. HTML and event feed responses are outside these totals.
+
+| Route | Viewport | CSS transfer | JavaScript transfer |
+| --- | ---: | ---: | ---: |
+| Month | 390 px | 57,521 → 53,513 B (−7.0%) | 124,955 → 24,556 B (−80.3%) |
+| Month | 1440 px | 57,575 → 53,497 B (−7.1%) | 124,918 → 24,583 B (−80.3%) |
+| List | 390 px | 57,521 → 54,989 B (−4.4%) | 124,955 → 24,563 B (−80.3%) |
+| List | 1440 px | 57,575 → 54,989 B (−4.5%) | 124,918 → 24,562 B (−80.3%) |
+
+### Verification
+
+- The Vite and Docker Compose builds succeeded. The Calendar smoke checks used the existing PostgreSQL service and its data.
+- Chrome checks at 320, 390, 768, 1200, and 1440 px covered Ukrainian and English, date navigation by keyboard, mobile agenda links, newest-first paging, and asset loading. The 320 px check ran with JavaScript disabled.
+- All 57 targeted Django tests passed. Calendar cases covered leap day, multi-day events across months, public event eligibility, safe month bounds, stable list sorting and pagination, and route-specific assets. The existing JSON endpoint returned the requested event range on the local stack.

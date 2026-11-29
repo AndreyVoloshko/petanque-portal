@@ -103,12 +103,19 @@ and [Operations and workflows](../operations-and-workflows.md#tournament-registr
 **Route:** `GET /calendar/`
 **Template:** `templates/tournaments/calendar.html`
 
-The page is almost entirely client-side FullCalendar configuration. It requests
-events from `/api/tournaments/list/` with visible range `start` and `end`
-parameters. Event CSS classes represent rating, league, B, and category state.
+Django renders the public competition calendar in Ukrainian and English. The
+default Month view opens on the current month. Use `?month=YYYY-MM` to link to a
+different month. The grid includes every date a competition spans, including
+the last date and dates that cross a month boundary. On phones and tablets,
+dates with events link to the day's entries below the grid.
 
-References: `views/tournaments.py:tournaments_calendar`,
-`views/api.py:tournaments_list`, calendar static assets.
+Use `?view=list` for all public competitions sorted by start date and time, newest
+first, with 25 per page. Switching views preserves the selected month. Both
+views work without JavaScript and link to the competition detail pages.
+
+The calendar view lives in `views/calendar.py`. The JSON feed at
+`/api/tournaments/list/` continues to accept `start` and `end` in
+`views/api.py:tournaments_list`.
 
 ## Team Export
 

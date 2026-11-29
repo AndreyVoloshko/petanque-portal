@@ -1,62 +1,39 @@
 {% extends "common/page_base.html" %}
-{% load app_filters %}
 {% load i18n %}
 
 {% block content %}
-    {% get_current_language as CURRENT_LANGUAGE %}
-    <div class="container py-4">
-        <div class="row">
-            <div class="col-md-10 mx-auto">
-                <section class="p-3 rounded shadow">
-                    <div id="calendar"></div>
-                </section>
-            </div>
-        </div>
-    </div>
+<div class="calendar-page">
+    <header class="calendar-page-header">
+        <h1 class="mb-0">{% trans "Calendar" %}</h1>
+        <nav class="calendar-actions" aria-label="{% trans 'Calendar view' %}">
+            <a href="{{ month_url }}" class="btn {% if calendar_view == 'month' %}btn-primary{% else %}btn-outline-primary{% endif %}"{% if calendar_view == 'month' %} aria-current="page"{% endif %}>
+                <i class="bi bi-calendar3" aria-hidden="true"></i> {% trans "Month" %}
+            </a>
+            <a href="{{ list_url }}" class="btn {% if calendar_view == 'list' %}btn-primary{% else %}btn-outline-primary{% endif %}"{% if calendar_view == 'list' %} aria-current="page"{% endif %}>
+                <i class="bi bi-list-ul" aria-hidden="true"></i> {% trans "List" %}
+            </a>
+        </nav>
+    </header>
 
-    <script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.15/index.global.min.js"></script>
-    <script>
-        $(document).ready(function() {
-            var initialLocaleCode = '{{ CURRENT_LANGUAGE|default:"uk" }}';
-
-            var calendarEl = document.getElementById('calendar');
-            var calendar = new FullCalendar.Calendar(calendarEl, {
-                initialView: 'dayGridMonth',
-                locale: initialLocaleCode,
-                headerToolbar: {
-                    left: 'prev,next today',
-                    center: 'title',
-                    right: 'dayGridMonth,timeGridWeek,timeGridDay,listMonth'
-                },
-                buttonText: {
-                    today: "{% trans "Today" %}",
-                    month: "{% trans "Month" %}",
-                    week: "{% trans "Week" %}",
-                    day: "{% trans "Day" %}",
-                    list: "{% trans "List" %}"
-                },
-                navLinks: true, // Клики по неделям и дням
-                eventLimit: true, // "Еще X событий"
-                events: function(fetchInfo, successCallback, failureCallback) {
-                    $.ajax({
-                        url: "{% url 'api_tournaments_list' %}",
-                        data: {
-                            start: fetchInfo.startStr,
-                            end: fetchInfo.endStr
-                        },
-                        dataType: 'json',
-                        success: function(events) {
-                            successCallback(events);
-                        },
-                        error: function() {
-                            failureCallback();
-                        }
-                    });
-                }
-            });
-
-            calendar.render();
-        });
-    </script>
-
+    {% if calendar_view == 'list' %}
+        <section class="portal-panel" aria-labelledby="calendar-list-title">
+            <header class="calendar-page-header mb-3">
+                <h2 class="h4 mb-0" id="calendar-list-title">{% trans "Competitions" %}</h2>
+                <p class="calendar-order mb-0">{% trans "Newest first" %}</p>
+            </header>
+            {% if page_obj.object_list %}
+                <ul class="calendar-event-list">
+                    {% for tournament in page_obj %}
+                        {% include "tournaments/calendar/event.html" with tournament=tournament show_date=True only %}
+                    {% endfor %}
+                </ul>
+                {% include "common/list/pagination.html" %}
+            {% else %}
+                <p class="mb-0">{% trans "No competitions found" %}</p>
+            {% endif %}
+        </section>
+    {% else %}
+        {% include "tournaments/calendar/month.html" %}
+    {% endif %}
+</div>
 {% endblock %}

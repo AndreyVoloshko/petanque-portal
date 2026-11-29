@@ -2971,9 +2971,6 @@ class TournamentListingPageTests(TestCase):
         self.assertContains(populated, 'data-landing-carousel', count=2)
         self.assertNotContains(populated, 'landing-competition-empty')
 
-    def test_calendar_loads_fullcalendar(self):
-        self.assertContains(self.client.get('/calendar/'), 'fullcalendar@')
-
     def test_tournament_detail_and_clubs_load_route_styles_without_datatables(self):
         tournament = self.create_tournament('Teams Cup')
         detail = self.client.get(f'/tournament/{tournament.pk}')

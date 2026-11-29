@@ -1339,10 +1339,6 @@ def tournament_teams_export(request, id):
         })
 
 
-def tournaments_calendar (request):
-    return render(request, 'tournaments/calendar.html')
-
-
 def _media_file_url(request, file_field):
     if not file_field:
         return None
