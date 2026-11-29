@@ -52,15 +52,12 @@
                         {% csrf_token %}
                         {% include "common/forms/errors.html" with form=team_registration_form only %}
                         <noscript><p class="alert alert-warning mb-0">{% trans "Enable JavaScript to search for athletes." %}</p></noscript>
-                        <p class="alert alert-warning mb-0" role="alert" data-roster-search-unavailable hidden>
-                            {% trans "Athlete search could not load. Reload the page to try again." %}
-                        </p>
                         <div class="public-form-grid tournament-registration-roster">
                             {% for field in team_registration_form.ordered_player_fields %}
-                                {% include "common/forms/field.html" with field=field only %}
+                                {% include "common/forms/field.html" with field=field control_template="register/_roster_picker.html" only %}
                             {% endfor %}
                         </div>
-                        {% include "common/forms/field.html" with field=team_registration_form.coach only %}
+                        {% include "common/forms/field.html" with field=team_registration_form.coach control_template="register/_roster_picker.html" only %}
                         <div class="public-form-actions">
                             <button type="submit" class="btn btn-primary">
                                 <i class="bi bi-person-check" aria-hidden="true"></i>

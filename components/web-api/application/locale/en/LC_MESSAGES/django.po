@@ -3717,6 +3717,3 @@ msgstr "Enter at least two characters to search."
 
 msgid "Enable JavaScript to search for athletes."
 msgstr "Enable JavaScript to search for athletes."
-
-msgid "Athlete search could not load. Reload the page to try again."
-msgstr "Athlete search could not load. Reload the page to try again."

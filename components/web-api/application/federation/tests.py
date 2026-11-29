@@ -2506,9 +2506,9 @@ class TeamRegistrationRedesignTests(TestCase):
         self.assertContains(response, 'tournament-detail-breadcrumbs')
         self.assertContains(response, 'tournament-detail-title')
         self.assertContains(response, 'registration-team-form')
-        self.assertContains(response, 'team-registration.js')
-        self.assertContains(response, 'jquery@3.6.0')
-        self.assertContains(response, 'select2.min.js')
+        self.assertNotContains(response, 'jquery')
+        self.assertNotContains(response, 'select2.min')
+        self.assertContains(response, 'data-roster-picker')
         self.assertContains(response, 'player-lookup.js')
         self.assertContains(response, 'id="player-existence-search" type="search"')
         self.assertContains(response, 'tournament-registration-add-player-link')
@@ -2525,7 +2525,7 @@ class TeamRegistrationRedesignTests(TestCase):
         self.assertNotContains(closed, 'registration-team-form')
         self.assertNotContains(closed, 'jquery')
         self.assertNotContains(closed, 'select2.min')
-        self.assertNotContains(closed, 'team-registration.js')
+        self.assertNotContains(closed, 'data-roster-picker')
         self.assertNotContains(closed, 'player-lookup.js')
         self.assertNotContains(closed, 'id="player-existence-search"')
 
@@ -2777,7 +2777,9 @@ class TeamRegistrationCoachPersistenceTests(TestCase):
         response = self.client.get(f'/register/team/{tournament.pk}')
 
         self.assertEqual(response.status_code, 200)
-        self.assertRegex(response.content.decode(), r'<select name="coach"[^>]* data-placeholder="Ім&#x27;я або прізвище"')
+        self.assertContains(response, 'name="coach"')
+        self.assertContains(response, 'id="id_coach_search" type="text" role="combobox"')
+        self.assertContains(response, "placeholder=\"Ім'я або прізвище\"")
 
 
 @override_settings(

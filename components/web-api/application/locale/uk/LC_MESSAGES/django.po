@@ -3832,6 +3832,3 @@ msgstr "Введіть щонайменше два символи для пош�
 
 msgid "Enable JavaScript to search for athletes."
 msgstr "Увімкніть JavaScript, щоб шукати гравців."
-
-msgid "Athlete search could not load. Reload the page to try again."
-msgstr "Не вдалося завантажити пошук гравців. Оновіть сторінку, щоб спробувати ще раз."

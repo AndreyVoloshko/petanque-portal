@@ -2,9 +2,6 @@ from django import forms
 from federation.models.player import Player
 from django.utils.translation import gettext_lazy as _
 
-PLAYER_SEARCH_MINIMUM_INPUT_LENGTH = 2
-
-
 def _widget_choices_for_selected_id(selected_id):
     choices = [('', '')]
     if not selected_id:
@@ -39,13 +36,7 @@ class RegistrationTeamForm(forms.Form):
                 label = _("%(player)s (Reserve)") % {'player': label}
 
             field = forms.CharField(
-                widget=forms.Select(
-                    attrs={
-                        'class': 'player-autocomplete',
-                        'data-minimum-input-length': PLAYER_SEARCH_MINIMUM_INPUT_LENGTH,
-                        'data-placeholder': _("First or last name"),
-                    },
-                ),
+                widget=forms.Select(),
                 label=label,
                 required=(i <= self.tournament.number_of_players_in_team_min),
             )
@@ -60,13 +51,7 @@ class RegistrationTeamForm(forms.Form):
             self.fields[field_name] = field
 
         self.fields['coach'] = forms.CharField(
-            widget=forms.Select(
-                attrs={
-                    'class': 'player-autocomplete',
-                    'data-minimum-input-length': PLAYER_SEARCH_MINIMUM_INPUT_LENGTH,
-                    'data-placeholder': _("First or last name"),
-                },
-            ),
+            widget=forms.Select(),
             label=_("Coach"),
             required=False,
         )

@@ -34,11 +34,7 @@
         {% if portal_ui.player_registration or portal_ui.team_registration and is_registration_opened %}
             <script defer src="{% static 'player-lookup.js' %}?v={{ static_asset_versions.player_lookup }}"></script>
         {% endif %}
-        {% if portal_ui.team_registration and is_registration_opened %}
-            <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/select2/4.0.6-rc.0/css/select2.min.css">
-            <script defer src="https://cdn.jsdelivr.net/npm/jquery@3.6.0/dist/jquery.min.js"></script>
-            <script defer src="https://cdnjs.cloudflare.com/ajax/libs/select2/4.0.6-rc.0/js/select2.min.js"></script>
-        {% elif not portal_ui.directory and not portal_ui.documents and not portal_ui.public_forms %}
+        {% if not portal_ui.directory and not portal_ui.documents and not portal_ui.public_forms %}
             <script src="https://cdn.jsdelivr.net/npm/jquery@3.6.0/dist/jquery.min.js"></script>
         {% endif %}
 
@@ -106,8 +102,6 @@
                 <script defer src="https://www.google.com/recaptcha/api.js?render={{ autocaptcha_public_key|urlencode }}"></script>
             {% endif %}
             <script defer src="{% static 'player-registration.js' %}?v={{ static_asset_versions.player_registration }}"></script>
-        {% elif portal_ui.team_registration and is_registration_opened %}
-            <script defer src="{% static 'team-registration.js' %}?v={{ static_asset_versions.team_registration }}"></script>
         {% elif not portal_ui.directory and not portal_ui.public_forms %}
             <script src="{% static 'portal-ui.js' %}?v={{ static_asset_versions.portal_ui }}"></script>
         {% endif %}

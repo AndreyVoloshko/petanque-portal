@@ -400,3 +400,54 @@ Each value is the median of three cold Chromium loads at the stated width and a 
 - Live Chromium checks at 320, 390, 768, and 1440 px covered both locales, shared header search, mobile navigation, cookie consent, date-picker keyboard controls, duplicate lookup, and account form errors. Login retained the identifier and requested destination after a failed attempt. Passwords stayed blank on redisplay.
 - Live browser submissions covered login, email confirmation, and password reset, including links from the local console mail backend. Roster selection covered singles, captain and coach search, keyboard operation, retained entries after validation, and the closed state.
 - All 33 targeted Django tests passed. On the existing PostgreSQL service, rollback-only Django requests verified successful account registration and its email link, successful singles and team registration, captain and coach persistence, and duplicate and closed registration rejection. The checks used explicit fixture IDs because some restored sequences point at occupied rows. Account creation used a mocked reCAPTCHA verifier and in-memory email for this check.
+
+### Final Forms PR comparison
+
+The final comparison uses `master` at `61e4a1f`, which includes Directories, Footer, and Documents. The source count includes the two authored static stylesheets and the frontend CSS and SCSS. Generated assets and vendor stylesheets are outside that count.
+
+| Authored source | Master | Forms | Change |
+| --- | ---: | ---: | ---: |
+| `style-v2.css` | 2,129 lines / 42,346 B | 870 lines / 17,031 B | −1,259 lines / −25,315 B |
+| All authored CSS and SCSS | 11,340 lines / 238,040 B | 10,621 lines / 224,521 B | −719 lines / −13,519 B |
+
+#### Assets by route
+
+Every migrated screen loads the shared Bootstrap theme and shell, flag and Bootstrap Icons CSS, Bootstrap bundle, and `header.js`. The master version also loads `style-v2.css`, tournament badges, jQuery, and `portal-ui.js` on these screens. Open tournament registration adds tournament detail and Select2 CSS and Select2 JS. Master loads tournament detail on the closed screen as well. Player registration declares reCAPTCHA when configured.
+
+| Migrated screen | Additional CSS | Additional JavaScript |
+| --- | --- | --- |
+| Login `/login/` | `public-forms` | — |
+| Email confirmation prompt and result, `/email/prompt/` and `/email/confirm/<token>/` | `public-forms` | — |
+| Password recovery request, email-sent screen, new-password screen, and completion under `/password-reset/` | `public-forms` | — |
+| Account profile `/profile/` | `public-forms` | `form-date-picker.js` |
+| Player registration `/register/player/` | `public-forms` | `player-lookup.js`, `form-date-picker.js`, `player-registration.js`, configured reCAPTCHA |
+| Tournament registration `/register/team/<id>/`, open | `public-forms`, `tournament-badges`, `tournament-detail` | `player-lookup.js` |
+| Tournament registration `/register/team/<id>/`, closed | `public-forms`, `tournament-badges`, `tournament-detail` | — |
+
+The open registration page uses the same native lookup for searchable roster fields and its separate profile search. In the roster, the selected athlete ID is submitted under the existing participant or coach field name. The search input stays in that field while results load.
+
+#### First-party gzip estimates
+
+Gzip estimates compress each first-party file independently at level 9. They exclude CDN assets, inline code, and HTTP overhead.
+
+| Route | First-party CSS, raw | First-party CSS, estimated gzip | First-party JS, estimated gzip |
+| --- | ---: | ---: | ---: |
+| Login | 301,070 → 264,077 B | 45,219 → 39,554 B | 4,536 → 2,343 B |
+| Player registration | 301,070 → 264,077 B | 45,219 → 39,554 B | 4,536 → 7,219 B |
+| Open tournament registration | 333,835 → 301,662 B | 50,423 → 45,906 B | 4,536 → 4,719 B |
+| Closed tournament registration | 333,835 → 301,662 B | 50,423 → 45,906 B | 4,536 → 2,343 B |
+
+#### Observed browser transfer
+
+Observed transfer uses the median of three complete cold Chromium loads per route and width. Both builds ran at `http://localhost:60102/` with the same PostgreSQL data, Ukrainian locale, a 900 px viewport height, and the browser cache disabled. CDP counted completed stylesheet and script responses, including common CDN assets. reCAPTCHA was blocked in both builds. The measured tournament URLs were `/register/team/837` for open registration and `/register/team/836` for closed registration.
+
+| Route | Viewport | CSS transfer | JavaScript transfer |
+| --- | ---: | ---: | ---: |
+| Login | 390 px | 60,983 → 54,626 B (−10.4%) | 55,436 → 24,569 B (−55.7%) |
+| Login | 1440 px | 61,001 → 54,688 B (−10.3%) | 55,483 → 24,592 B (−55.7%) |
+| Player registration | 390 px | 60,710 → 54,629 B (−10.0%) | 55,802 → 31,206 B (−44.1%) |
+| Player registration | 1440 px | 61,009 → 54,733 B (−10.3%) | 55,460 → 31,084 B (−44.0%) |
+| Open tournament registration | 390 px | 68,497 → 62,229 B (−9.2%) | 72,108 → 27,439 B (−61.9%) |
+| Open tournament registration | 1440 px | 68,589 → 62,191 B (−9.3%) | 72,023 → 27,472 B (−61.9%) |
+| Closed tournament registration | 390 px | 66,709 → 62,185 B (−6.8%) | 55,539 → 24,589 B (−55.7%) |
+| Closed tournament registration | 1440 px | 66,855 → 62,161 B (−7.0%) | 55,430 → 24,552 B (−55.7%) |
