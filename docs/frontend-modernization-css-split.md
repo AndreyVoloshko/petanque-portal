@@ -454,7 +454,7 @@ Observed transfer uses the median of three complete cold Chromium loads per rout
 
 ## Calendar
 
-The Calendar migration compares Forms at `47030c1` with Django-rendered Month and List views. The month grid shows event names on desktop and links from dates to the agenda on smaller screens. The list starts with the current month, groups events by start month, and uses shared pagination in ascending date and time order. Both views use the Bootstrap theme, portal panels, and shared spacing and color tokens. On the grid, an award icon identifies rated events. The list uses a compact rating badge. Foreign competitions show a flag when the country can be determined.
+The Calendar migration compares Forms at `47030c1` with Django-rendered Month and List views. The month grid shows event names on desktop and links from dates to the agenda on smaller screens. The list starts with the current month, groups events by start month, and uses shared pagination in ascending date and time order. Both views use the Bootstrap theme, portal panels, and shared spacing and color tokens. The grid uses a thin outline to distinguish event cards from weekend and current-day cells. An award icon identifies rated events. The list uses a compact rating badge. Foreign competitions show a flag when the country can be determined.
 
 ### Authored stylesheets
 
@@ -463,7 +463,7 @@ The inventory counts the two authored static stylesheets and all frontend source
 | Authored source | Forms | Calendar | Change |
 | --- | ---: | ---: | ---: |
 | `style-v2.css` | 870 lines / 17,031 B | 870 lines / 17,031 B | 0 lines / 0 B |
-| All authored CSS and SCSS | 10,621 lines / 224,521 B | 10,936 lines / 230,801 B | +315 lines / +6,280 B |
+| All authored CSS and SCSS | 10,621 lines / 224,521 B | 10,938 lines / 230,886 B | +317 lines / +6,365 B |
 
 ### Assets by route
 
@@ -482,8 +482,8 @@ These estimates compress each first-party asset independently at gzip level 9. T
 | Route | Raw CSS | Estimated gzip CSS | Raw JavaScript | Estimated gzip JavaScript |
 | --- | ---: | ---: | ---: | ---: |
 | Forms baseline | 276,503 B | 41,570 B | 18,039 B | 4,536 B |
-| Month | 260,105 B | 38,556 B | 8,429 B | 2,343 B |
-| List | 263,381 B | 39,543 B | 8,429 B | 2,343 B |
+| Month | 260,182 B | 38,569 B | 8,429 B | 2,343 B |
+| List | 263,458 B | 39,556 B | 8,429 B | 2,343 B |
 
 ### Observed browser transfer
 
@@ -491,10 +491,10 @@ Each result is the median of three cold Chrome loads at `http://localhost:60102/
 
 | Route | Viewport | CSS transfer | JavaScript transfer |
 | --- | ---: | ---: | ---: |
-| Month | 390 px | 57,521 → 53,995 B (−6.1%) | 124,955 → 24,844 B (−80.1%) |
-| Month | 1440 px | 57,575 → 53,963 B (−6.3%) | 124,918 → 24,900 B (−80.1%) |
-| List | 390 px | 57,521 → 55,469 B (−3.6%) | 124,955 → 24,884 B (−80.1%) |
-| List | 1440 px | 57,575 → 55,565 B (−3.5%) | 124,918 → 24,873 B (−80.1%) |
+| Month | 390 px | 57,521 → 53,996 B (−6.1%) | 124,955 → 24,856 B (−80.1%) |
+| Month | 1440 px | 57,575 → 54,016 B (−6.2%) | 124,918 → 24,847 B (−80.1%) |
+| List | 390 px | 57,521 → 55,467 B (−3.6%) | 124,955 → 24,884 B (−80.1%) |
+| List | 1440 px | 57,575 → 55,473 B (−3.7%) | 124,918 → 24,844 B (−80.1%) |
 
 ### Verification
 

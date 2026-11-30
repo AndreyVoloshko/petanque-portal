@@ -160,6 +160,7 @@
 .calendar-grid-event {
   display: block;
   padding: var(--space-1) var(--space-2);
+  border: 1px solid var(--portal-bluegray-250);
   border-radius: 6px;
   background: var(--portal-sky-50);
   color: var(--portal-sky-950);
@@ -175,6 +176,7 @@
 
 .calendar-grid-event:hover {
   background: var(--portal-sky-100);
+  border-color: var(--portal-brand);
   color: var(--portal-sky-950);
   text-decoration: underline;
 }
