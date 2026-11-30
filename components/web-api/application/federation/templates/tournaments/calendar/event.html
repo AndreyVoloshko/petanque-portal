@@ -1,4 +1,5 @@
-{% load i18n %}
+{% load app_filters i18n %}
+{% foreign_tournament_location tournament as foreign_location %}
 <li>
     <a class="calendar-event-row{% if show_date %} calendar-event-row-dated{% endif %}" href="{% url 'tournament' id=tournament.pk %}">
         {% if show_date %}
@@ -22,9 +23,13 @@
         {% endif %}
         <span class="calendar-event-copy">
             <span class="calendar-event-title">{{ tournament.get_display_name }}</span>
-            {% if tournament.place or tournament.is_goes_to_rating or tournament.is_ukrainian_league or tournament.is_b_tournament %}
+            {% if foreign_location or tournament.place or tournament.is_goes_to_rating or tournament.is_ukrainian_league or tournament.is_b_tournament %}
                 <span class="calendar-event-meta">
-                    {% if tournament.place %}<span><i class="bi bi-geo-alt" aria-hidden="true"></i> {{ tournament.place }}</span>{% endif %}
+                    {% if foreign_location %}
+                        <span><span class="flag-icon flag-icon-{{ foreign_location.code|lower }}" aria-hidden="true"></span> {{ foreign_location.place }}</span>
+                    {% elif tournament.place %}
+                        <span><i class="bi bi-geo-alt" aria-hidden="true"></i> {{ tournament.place }}</span>
+                    {% endif %}
                     {% if tournament.is_goes_to_rating %}
                         <span class="calendar-event-tag calendar-event-tag-rating">
                             <i class="bi bi-award" aria-hidden="true"></i>

@@ -2,7 +2,7 @@ from datetime import date, time
 from unittest.mock import patch
 
 from django.conf import settings
-from django.test import TestCase
+from django.test import TestCase, override_settings
 from django.urls import reverse
 
 from federation.models.tournament import Tournament
@@ -12,16 +12,19 @@ class TournamentCalendarTests(TestCase):
     def setUp(self):
         self.path = reverse('tournaments_calendar')
 
-    def create_tournament(self, name, start, end=None, start_time=time(10), processed=True):
+    def create_tournament(
+        self, name, start, end=None, start_time=time(10), processed=True, *, place='Kyiv', category='open', **fields,
+    ):
         return Tournament.objects.create(
             name=name,
-            category='open',
+            category=category,
             format='swiko',
-            place='Kyiv',
+            place=place,
             start_date=start,
             start_time=start_time,
             end_date=end,
             is_processing_finished=processed,
+            **fields,
         )
 
     def test_month_includes_all_days_of_a_competition_crossing_months(self):
@@ -135,3 +138,22 @@ class TournamentCalendarTests(TestCase):
                     ('2027-01-02', f'2 {january}'),
                 ):
                     self.assertContains(response, f'<time datetime="{iso_date}">{label}</time>')
+
+    @override_settings(CURRENT_COUNTRY='UA')
+    @patch('federation.views.calendar.timezone.localdate', return_value=date(2026, 11, 29))
+    def test_calendar_displays_foreign_country_flags_from_fields_and_legacy_venues(self, _localdate):
+        self.create_tournament('Legacy international event', date(2026, 11, 4), country='UA', category='away', place='Франція')
+        self.create_tournament('Recorded foreign country', date(2026, 11, 7), country='PL', place='Kraków')
+        self.create_tournament('Domestic event', date(2026, 11, 10), country='UA')
+        self.client.cookies[settings.LANGUAGE_COOKIE_NAME] = 'en'
+
+        listing = self.client.get(self.path, {'view': 'list'})
+        self.assertContains(listing, 'class="flag-icon flag-icon-fr" aria-hidden="true"></span> France')
+        self.assertContains(listing, 'class="flag-icon flag-icon-pl" aria-hidden="true"></span> Kraków, Poland')
+        calendar = listing.content.decode().split('<div class="calendar-page">', 1)[1]
+        self.assertNotIn('class="flag-icon flag-icon-ua" aria-hidden="true"', calendar)
+
+        month = self.client.get(self.path)
+        self.assertContains(month, 'class="flag-icon flag-icon-fr" role="img" aria-label="France"')
+        self.assertContains(month, 'class="flag-icon flag-icon-pl" role="img" aria-label="Poland"')
+        self.assertNotContains(month, 'class="flag-icon flag-icon-ua" role="img"')

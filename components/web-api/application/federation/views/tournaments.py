@@ -29,10 +29,10 @@ from federation.audit import (
 from federation.utils.pagination import pagination_links
 from federation.utils.rankings import rating_rank_map
 from federation.utils.request_devices import is_phone_request
+from federation.utils.tournament_locations import is_foreign_tournament, tournament_country_data, tournament_place_label
 from federation.utils.tournament_names import get_tournament_card_metadata
 
 
-_SPACES_RE = re.compile(r'\s+')
 _DRAW_REF_PATTERN = r'^[A-Za-z0-9_-]+\.[A-Za-z0-9]+$'
 _DRAW_RESULTS_PAGE = 'https://andrewkameniev.github.io/petanque-draw/#/tournament'
 DEFAULT_TOURNAMENTS_PAGE_SIZE = 25
@@ -174,60 +174,6 @@ STATUS_LABELS = {
     'ongoing': _('Триває'),
     'finished': _('Завершено'),
     'cancelled': _('Скасовано'),
-}
-COUNTRY_LABELS = {
-    'AT': {'uk': 'Австрія', 'en': 'Austria'},
-    'BE': {'uk': 'Бельгія', 'en': 'Belgium'},
-    'BG': {'uk': 'Болгарія', 'en': 'Bulgaria'},
-    'CZ': {'uk': 'Чехія', 'en': 'Czechia'},
-    'ES': {'uk': 'Іспанія', 'en': 'Spain'},
-    'FR': {'uk': 'Франція', 'en': 'France'},
-    'GR': {'uk': 'Греція', 'en': 'Greece'},
-    'HR': {'uk': 'Хорватія', 'en': 'Croatia'},
-    'HU': {'uk': 'Угорщина', 'en': 'Hungary'},
-    'IL': {'uk': 'Ізраїль', 'en': 'Israel'},
-    'LV': {'uk': 'Латвія', 'en': 'Latvia'},
-    'MY': {'uk': 'Малайзія', 'en': 'Malaysia'},
-    'NL': {'uk': 'Нідерланди', 'en': 'Netherlands'},
-    'PL': {'uk': 'Польща', 'en': 'Poland'},
-    'SK': {'uk': 'Словаччина', 'en': 'Slovakia'},
-    'UA': {'uk': 'Україна', 'en': 'Ukraine'},
-}
-COUNTRY_ALIASES = {
-    'австрія': 'AT',
-    'austria': 'AT',
-    'бельгія': 'BE',
-    'belgium': 'BE',
-    'болгарія': 'BG',
-    'bulgaria': 'BG',
-    'croatia': 'HR',
-    'czech republic': 'CZ',
-    'czechia': 'CZ',
-    'греція': 'GR',
-    'greece': 'GR',
-    'hungary': 'HU',
-    'іспанія': 'ES',
-    'ізраїль': 'IL',
-    'israel': 'IL',
-    'latvia': 'LV',
-    'латвія': 'LV',
-    'малайзія': 'MY',
-    'malaysia': 'MY',
-    'netherlands': 'NL',
-    'нідерланди': 'NL',
-    'poland': 'PL',
-    'польща': 'PL',
-    'slovakia': 'SK',
-    'словаччина': 'SK',
-    'словаччнина': 'SK',
-    'spain': 'ES',
-    'україна': 'UA',
-    'угорщина': 'HU',
-    'ukraine': 'UA',
-    'france': 'FR',
-    'франція': 'FR',
-    'хорватія': 'HR',
-    'чехія': 'CZ',
 }
 PERIOD_LABELS = {
     'future': _('Майбутні'),
@@ -388,8 +334,8 @@ def _build_tournament_row(tournament):
     has_draw_results = _has_draw_results(tournament)
     draw_results_url = f'{_DRAW_RESULTS_PAGE}?{urlencode({"ref": draw_ref})}' if has_draw_results else ''
     status = _tournament_status_data(tournament, has_draw_results)
-    country_data = _display_country_data(tournament)
-    place_label = _place_label(tournament, country_data)
+    country_data = tournament_country_data(tournament)
+    place_label = tournament_place_label(tournament, country_data)
     format_labels = metadata.get('format_tags') or [metadata.get('format')]
     format_labels = [label for label in format_labels if label]
     format_keys = [FORMAT_LABEL_TO_KEY.get(label, '') for label in format_labels]
@@ -415,7 +361,7 @@ def _build_tournament_row(tournament):
         'place_key': tournament.place or '',
         'country_name': country_data['name'],
         'country_code': country_data['code'].lower(),
-        'is_foreign': _is_foreign_tournament(tournament),
+        'is_foreign': is_foreign_tournament(tournament),
         'organizer_label': _organizer_label(tournament),
         'organizer_url': _organizer_url(tournament),
         'status': status,
@@ -588,98 +534,6 @@ def _openness_key(tournament):
     if tournament.category == 'fpu':
         return 'closed'
     return 'open'
-
-
-def _country_name(tournament):
-    country = getattr(tournament, 'country', None)
-    if not country:
-        return ''
-    return str(getattr(country, 'name', '') or '')
-
-
-def _country_code(tournament):
-    country = getattr(tournament, 'country', None)
-    return str(getattr(country, 'code', '') or country or '')
-
-
-def _localized_country_name(country_code):
-    labels = COUNTRY_LABELS.get(country_code, {})
-    return labels.get(_current_language()) or labels.get('uk') or ''
-
-
-def _display_country_data(tournament):
-    place_country_code = _infer_country_code_from_place(tournament.place)
-    code = place_country_code or _country_code(tournament).upper()
-    name = _localized_country_name(code) or _country_name(tournament)
-    return {
-        'code': code,
-        'name': name,
-        'inferred_from_place': bool(place_country_code),
-    }
-
-
-def _infer_country_code_from_place(place):
-    for part in _place_parts(place):
-        code = COUNTRY_ALIASES.get(part)
-        if code:
-            return code
-    return ''
-
-
-def _place_parts(place):
-    normalized = str(place or '').lower()
-    return [
-        _clean_place_part(part)
-        for part in normalized.split(',')
-        if _clean_place_part(part)
-    ]
-
-
-def _clean_place_part(part):
-    return _SPACES_RE.sub(' ', str(part or '').strip().lower())
-
-
-def _place_label(tournament, country_data):
-    place = tournament.place or ''
-    country_name = country_data['name']
-    country_code = country_data['code']
-    current_country = getattr(settings, 'CURRENT_COUNTRY', None)
-
-    if country_data['inferred_from_place'] and len(_place_parts(place)) == 1:
-        return country_name
-
-    if _place_contains_country(place, country_code, country_name):
-        return place
-
-    if (
-        _is_foreign_tournament(tournament) and
-        country_name and
-        country_code != current_country
-    ):
-        return ', '.join(part for part in (place, country_name) if part)
-
-    return place or country_name or '—'
-
-
-def _place_contains_country(place, country_code, country_name):
-    parts = _place_parts(place)
-    if not parts:
-        return False
-
-    aliases = {alias for alias, code in COUNTRY_ALIASES.items() if code == country_code}
-    for label in COUNTRY_LABELS.get(country_code, {}).values():
-        aliases.add(_clean_place_part(label))
-
-    return any(part in aliases for part in parts)
-
-
-def _is_foreign_tournament(tournament):
-    if tournament.category == 'away':
-        return True
-
-    current_country = getattr(settings, 'CURRENT_COUNTRY', None)
-    country_code = _country_code(tournament)
-    return bool(country_code and current_country and country_code != current_country)
 
 
 def _organizer_label(tournament):

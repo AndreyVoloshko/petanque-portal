@@ -1,4 +1,4 @@
-{% load i18n %}
+{% load app_filters i18n %}
 {% url 'tournaments_calendar' as calendar_url %}
 <section class="portal-panel calendar-month-panel" aria-labelledby="calendar-month-title">
     <header class="calendar-page-header mb-3">
@@ -43,8 +43,10 @@
                                 {% if day.events %}
                                     <ul class="calendar-grid-events d-none d-lg-grid">
                                         {% for tournament in day.events %}
+                                            {% foreign_tournament_location tournament as foreign_location %}
                                             <li>
                                                 <a class="calendar-grid-event" href="{% url 'tournament' id=tournament.pk %}"{% if tournament.is_goes_to_rating %} data-rating{% endif %}>
+                                                    {% if foreign_location %}<span class="flag-icon flag-icon-{{ foreign_location.code|lower }}" role="img" aria-label="{{ foreign_location.name }}"></span>{% endif %}
                                                     {% if tournament.is_goes_to_rating %}<i class="bi bi-award" aria-hidden="true"></i>{% endif %}
                                                     {{ tournament.get_display_name }}
                                                     {% if tournament.is_goes_to_rating %}<span class="visually-hidden">({% trans "Rating tournament" %})</span>{% endif %}
