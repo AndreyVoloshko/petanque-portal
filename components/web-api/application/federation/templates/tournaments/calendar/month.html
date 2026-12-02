@@ -1,7 +1,7 @@
 {% load app_filters i18n %}
 {% url 'tournaments_calendar' as calendar_url %}
 <section class="portal-panel calendar-month-panel" aria-labelledby="calendar-month-title">
-    <header class="calendar-page-header d-flex flex-wrap align-items-center justify-content-between mb-3">
+    <header class="calendar-page-header d-flex flex-wrap align-items-center justify-content-between mb-3 mb-lg-2">
         <h2 class="h4 mb-0" id="calendar-month-title">{{ calendar_month|date:"F Y" }}</h2>
         <nav class="calendar-actions d-flex flex-wrap align-items-center gap-2" aria-labelledby="calendar-month-title">
             {% if previous_month %}
@@ -23,7 +23,7 @@
     <table class="calendar-grid w-100 overflow-hidden" aria-labelledby="calendar-month-title">
         <thead>
             <tr>
-                {% for weekday in weekdays %}<th class="text-center small px-1 py-2" scope="col">{{ weekday }}</th>{% endfor %}
+                {% for weekday in weekdays %}<th class="text-center small px-1" scope="col">{{ weekday }}</th>{% endfor %}
             </tr>
         </thead>
         <tbody>
@@ -41,15 +41,17 @@
                                     </a>
                                     <ul class="list-unstyled mb-0 d-none d-lg-grid gap-1">
                                         {% for tournament in day.events %}
-                                            {% with foreign_location=foreign_locations|get_item:tournament.pk %}
-                                            <li>
-                                                <a class="calendar-grid-event d-block px-2 py-1 fw-medium small rounded-2" href="{% url 'tournament' id=tournament.pk %}"{% if tournament.is_goes_to_rating %} data-rating{% endif %}>
-                                                    {% if foreign_location %}<span class="flag-icon flag-icon-{{ foreign_location.code|lower }}" role="img" aria-label="{{ foreign_location.name }}"></span>{% endif %}
-                                                    {% if tournament.is_goes_to_rating %}<i class="bi bi-award" aria-hidden="true"></i>{% endif %}
-                                                    {{ tournament.get_display_name }}
-                                                    {% if tournament.is_goes_to_rating %}<span class="visually-hidden">({% trans "Rating tournament" %})</span>{% endif %}
-                                                </a>
-                                            </li>
+                                            {% with foreign_location=foreign_locations|get_item:tournament.pk title=tournament.get_display_name %}
+                                                <li>
+                                                    <a class="calendar-grid-event d-block px-2 py-1 fw-medium small rounded-2" href="{% url 'tournament' id=tournament.pk %}" title="{{ title }}"{% if tournament.is_goes_to_rating %} data-rating{% endif %}>
+                                                        <span class="calendar-grid-event-title">
+                                                            {% if foreign_location %}<span class="flag-icon flag-icon-{{ foreign_location.code|lower }}" role="img" aria-label="{{ foreign_location.name }}"></span>{% endif %}
+                                                            {% if tournament.is_goes_to_rating %}<i class="bi bi-award" aria-hidden="true"></i>{% endif %}
+                                                            {{ title }}
+                                                            {% if tournament.is_goes_to_rating %}<span class="visually-hidden">({% trans "Rating tournament" %})</span>{% endif %}
+                                                        </span>
+                                                    </a>
+                                                </li>
                                             {% endwith %}
                                         {% endfor %}
                                     </ul>
@@ -70,7 +72,7 @@
 
 {% if event_days %}
     <section class="portal-panel calendar-agenda d-lg-none" aria-labelledby="calendar-agenda-title">
-        <h2 class="h4 mb-3" id="calendar-agenda-title">{% trans "Competitions this month" %}</h2>
+        <h2 class="h4 mb-2 mb-md-3" id="calendar-agenda-title">{% trans "Competitions this month" %}</h2>
         {% for day in event_days %}
             <div class="calendar-agenda-day" id="calendar-day-{{ day.date|date:'Y-m-d' }}" tabindex="-1">
                 <h3 class="h6 mb-0"><time datetime="{{ day.date|date:'Y-m-d' }}">{{ day.date|date:"j E" }}</time></h3>

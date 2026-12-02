@@ -2,7 +2,7 @@
 <li>
     <a class="calendar-event-row d-grid align-items-center{% if show_date %} calendar-event-row-dated{% endif %}" href="{% url 'tournament' id=tournament.pk %}">
         {% if show_date %}
-            <span class="calendar-event-date fw-semibold small">
+            <span class="calendar-event-date small">
                 {% with start=tournament.start_date end=tournament.end_date %}
                     {% if end and end > start %}
                         {% if start.year != end.year %}
@@ -21,7 +21,7 @@
             </span>
         {% endif %}
         <span class="calendar-event-copy">
-            <span class="calendar-event-title fw-bold">{{ tournament.get_display_name }}</span>
+            <span class="calendar-event-title">{{ tournament.get_display_name }}</span>
             {% if foreign_location or tournament.place or tournament.is_goes_to_rating or tournament.is_ukrainian_league or tournament.is_b_tournament %}
                 <span class="calendar-event-meta d-flex flex-wrap align-items-center gap-1 column-gap-2 mt-1 small">
                     {% if foreign_location %}

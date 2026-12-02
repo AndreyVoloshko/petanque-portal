@@ -1,8 +1,10 @@
 {% extends "common/page_base.html" %}
 {% load app_filters i18n %}
 
+{% block main_classes %}{% if calendar_view == 'month' %}calendar-month-content{% endif %}{% endblock %}
+
 {% block content %}
-<div class="calendar-page d-grid gap-4 mx-auto">
+<div class="calendar-page d-grid gap-4 mx-auto{% if calendar_view == 'month' %} gap-lg-3{% endif %}">
     <header class="calendar-page-header d-flex flex-wrap align-items-center justify-content-between">
         <h1 class="mb-0">{% trans "Calendar" %}</h1>
         <nav class="calendar-actions d-flex flex-wrap align-items-center gap-2" aria-label="{% trans 'Calendar view' %}">

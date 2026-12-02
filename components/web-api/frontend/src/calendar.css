@@ -46,6 +46,7 @@
 }
 
 .calendar-grid th {
+  padding-block: var(--space-2);
   background: var(--portal-sky-50);
   color: var(--list-ink);
 }
@@ -173,10 +174,12 @@
 
 .calendar-event-date {
   grid-column: 1 / -1;
+  font-weight: 600;
 }
 
 .calendar-event-title {
   color: var(--list-text);
+  font-weight: 700;
   overflow-wrap: anywhere;
 }
 
@@ -209,6 +212,42 @@
   }
 }
 
+@media (max-width: 767.98px) {
+  .calendar-page > .portal-panel:not(.calendar-month-panel) {
+    --panel-padding: var(--space-4);
+  }
+
+  .calendar-month-panel h2,
+  .calendar-agenda h2,
+  .calendar-list-month {
+    font-size: var(--text-lg);
+    font-weight: 600;
+  }
+
+  .calendar-agenda-day + .calendar-agenda-day {
+    margin-top: var(--space-3);
+  }
+
+  .calendar-agenda-day h3,
+  .calendar-event-date {
+    font-size: .8125rem;
+    font-weight: 500;
+  }
+
+  .calendar-event-row {
+    min-height: 2.75rem;
+    gap: var(--space-1) var(--space-2);
+    padding: var(--space-2);
+  }
+
+  .calendar-event-title {
+    display: block;
+    font-size: .9375rem;
+    font-weight: 600;
+    line-height: 1.35;
+  }
+}
+
 @media (min-width: 768px) {
   .calendar-event-row-dated {
     grid-template-columns: minmax(0, 12rem) minmax(0, 1fr) auto;
@@ -220,12 +259,50 @@
 }
 
 @media (min-width: 992px) {
+  .calendar-month-content {
+    max-width: none;
+    padding-inline: clamp(var(--space-4), 3vw, var(--space-8));
+  }
+
+  .calendar-month-content .calendar-page {
+    max-width: 100rem;
+  }
+
+  .calendar-month-panel {
+    --panel-padding: var(--space-4);
+  }
+
   .calendar-grid td {
-    height: 5rem;
-    padding: var(--space-2);
+    height: clamp(3.25rem, 8vh, 4.25rem);
+    padding: var(--space-1) var(--space-2);
   }
 
   .calendar-day-number {
     margin-block: 0 var(--space-1);
+  }
+
+  .calendar-grid-event-title {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+  }
+
+  .calendar-grid-event:focus-visible .calendar-grid-event-title {
+    -webkit-line-clamp: unset;
+  }
+}
+
+@media (min-width: 992px) and (max-height: 760px) {
+  .calendar-month-panel {
+    --panel-padding: var(--space-3);
+  }
+
+  .calendar-grid th {
+    padding-block: var(--space-1);
+  }
+
+  .calendar-grid td {
+    height: 3.25rem;
   }
 }

@@ -454,16 +454,16 @@ Observed transfer uses the median of three complete cold Chromium loads per rout
 
 ## Calendar
 
-The Calendar migration compares Forms at `47030c1` with Django-rendered Month and List views. The month grid shows event names on desktop and links from dates to the agenda on smaller screens. The list starts with the current month, groups events by start month, and uses shared pagination in ascending date and time order. Both views use the Bootstrap theme, portal panels, and shared spacing and color tokens. The grid uses a thin outline to distinguish event cards from weekend and current-day cells. An award icon identifies rated events. The list uses a compact rating badge. Foreign competitions show a flag when the country can be determined.
+The Calendar migration compares `master` at `83e3281` after Forms merged with Django-rendered Month and List views. The month grid uses more desktop width and compact event titles. On smaller screens, dates link to a compact agenda. The list starts with the current month, groups events by start month, and uses shared pagination in ascending date and time order. Both views use the Bootstrap theme, portal panels, and shared spacing and color tokens. The grid uses a thin outline to distinguish event cards from weekend and current-day cells. An award icon identifies rated events. The list uses a compact rating badge. Foreign competitions show a flag when the country can be determined.
 
 ### Authored stylesheets
 
 The inventory counts the two authored static stylesheets and all frontend source CSS and SCSS. Vendored and generated stylesheets are excluded. The legacy stylesheet contained no rules specific to the old calendar, so removing its Calendar include required zero source deletions.
 
-| Authored source | Forms | Calendar | Change |
+| Authored source | Master | Calendar | Change |
 | --- | ---: | ---: | ---: |
 | `style-v2.css` | 870 lines / 17,031 B | 870 lines / 17,031 B | 0 lines / 0 B |
-| All authored CSS and SCSS | 10,621 lines / 224,521 B | 10,852 lines / 229,323 B | +231 lines / +4,802 B |
+| All authored CSS and SCSS | 10,621 lines / 224,521 B | 10,929 lines / 230,875 B | +308 lines / +6,354 B |
 
 ### Assets by route
 
@@ -471,7 +471,7 @@ All rows include the same shared Bootstrap theme, shell, flag icon and Bootstrap
 
 | Route | Additional CSS | Additional JavaScript |
 | --- | --- | --- |
-| Forms baseline `/calendar/` | `style-v2.css`, `tournament-badges.css` | `portal-ui.js`, jQuery 3.6.0, FullCalendar 6.1.15, inline initialization and feed request |
+| Master baseline `/calendar/` | `style-v2.css`, `tournament-badges.css` | `portal-ui.js`, jQuery 3.6.0, FullCalendar 6.1.15, inline initialization and feed request |
 | Month `/calendar/` | `calendar.css` | — |
 | List `/calendar/?view=list` | `calendar.css`, `list-ui.css` | — |
 
@@ -481,23 +481,23 @@ These estimates compress each first-party asset independently at gzip level 9. T
 
 | Route | Raw CSS | Estimated gzip CSS | Raw JavaScript | Estimated gzip JavaScript |
 | --- | ---: | ---: | ---: | ---: |
-| Forms baseline | 276,503 B | 41,570 B | 18,039 B | 4,536 B |
-| Month | 258,897 B | 38,337 B | 8,429 B | 2,343 B |
-| List | 262,173 B | 39,324 B | 8,429 B | 2,343 B |
+| Master baseline | 276,503 B | 41,570 B | 18,039 B | 4,536 B |
+| Month | 260,135 B | 38,598 B | 8,429 B | 2,343 B |
+| List | 263,411 B | 39,585 B | 8,429 B | 2,343 B |
 
 ### Observed browser transfer
 
-Each result is the median of three cold Chrome loads at `http://localhost:60102/` with Ukrainian locale, a 900 px viewport height, and the cache disabled. Chrome DevTools Protocol counted the transfer for completed stylesheet and script requests, including CDN assets. List shares the Forms Month baseline for comparison. HTML and event feed responses are outside these totals.
+Each result is the median of three cold Chrome loads at `http://localhost:60102/` with Ukrainian locale, a 900 px viewport height, and the cache disabled. Chrome DevTools Protocol counted the transfer for completed stylesheet and script requests, including CDN assets. List shares the master calendar baseline for comparison. HTML and event feed responses are outside these totals.
 
 | Route | Viewport | CSS transfer | JavaScript transfer |
 | --- | ---: | ---: | ---: |
-| Month | 390 px | 57,521 → 53,833 B (−6.4%) | 124,955 → 24,857 B (−80.1%) |
-| Month | 1440 px | 57,575 → 53,709 B (−6.7%) | 124,918 → 24,877 B (−80.1%) |
-| List | 390 px | 57,521 → 55,311 B (−3.8%) | 124,955 → 24,851 B (−80.1%) |
-| List | 1440 px | 57,575 → 55,290 B (−4.0%) | 124,918 → 24,874 B (−80.1%) |
+| Month | 390 px | 57,507 → 54,021 B (−6.1%) | 124,858 → 24,893 B (−80.1%) |
+| Month | 1440 px | 57,530 → 54,060 B (−6.0%) | 124,851 → 24,860 B (−80.1%) |
+| List | 390 px | 57,507 → 55,574 B (−3.4%) | 124,858 → 24,913 B (−80.0%) |
+| List | 1440 px | 57,530 → 55,590 B (−3.4%) | 124,851 → 24,828 B (−80.1%) |
 
 ### Verification
 
 - The Vite and Docker Compose builds succeeded. The Calendar smoke checks used the existing PostgreSQL service and its data.
-- Chrome checks at 320, 390, 768, 1200, and 1440 px covered Ukrainian and English, previous, next, and Today by keyboard, mobile agenda links, chronological month groups, compact date ranges, rating badge readability, and asset loading. The 320 px navigation check ran with JavaScript disabled.
+- Chrome checks from 320 to 1728 px covered Ukrainian and English, previous, next, and Today by keyboard, mobile agenda links, chronological month groups, compact date ranges, rating badge readability, and asset loading. The 320 px navigation check ran with JavaScript disabled. The June grid fit at 1280 × 720, 1440 × 820, and 1728 × 900. On phones, month headings are 18 px, dates 13 px, and event titles 15 px.
 - All 60 targeted Django tests passed. Calendar cases covered leap day, multi-day events across months, public event eligibility, safe month bounds, chronological sorting and pagination, an empty current month, localized date formats, and route-specific assets. The existing JSON endpoint returned the requested event range on the local stack.

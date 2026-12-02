@@ -106,8 +106,10 @@ and [Operations and workflows](../operations-and-workflows.md#tournament-registr
 Django renders the public competition calendar in Ukrainian and English. The
 default Month view opens on the current month. Use `?month=YYYY-MM` to link to a
 different month. The grid includes every date a competition spans, including
-the last date and dates that cross a month boundary. On phones and tablets,
-dates with events link to the day's entries below the grid.
+the last date and dates that cross a month boundary. The wider desktop grid
+shows up to two lines per event title. Hover reveals the full title and
+keyboard focus expands it. On phones and tablets, dates with events link to
+the day's entries below the grid.
 
 Use `?view=list` for public competitions that start in the current month or
 later. The list groups events by start month and orders them by ascending start
