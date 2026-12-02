@@ -80,8 +80,6 @@
                 {% vite_stylesheet "src/tournament-detail.css" %}
             {% endif %}
             {% vite_stylesheet "src/public-forms.css" %}
-        {% else %}
-            <link rel="stylesheet" href="{% static 'style-v2.css' %}?v={{ static_asset_versions.style_v2 }}" />
         {% endif %}
         {% if tournaments_pilot or ratings_pilot or portal_ui.public_forms or portal_ui.calendar %}
             <noscript><style>#gdpr_warning { position: static; transform: none; margin: 4.5rem auto 0; }</style></noscript>

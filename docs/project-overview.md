@@ -223,7 +223,6 @@ components/web-api/application/static/
 
 Important static files:
 
-- `style.css`, `style-v2.css`: project styling.
 - `scripts.js`: custom JavaScript.
 - `components/web-api/frontend/src/bootstrap-theme.scss`: Bootstrap theme source. Vite builds the fingerprinted stylesheet.
 - `jquery.dataTables.js`, `dataTables.bootstrap.js`, `dataTables.bootstrap.css`: table UI.

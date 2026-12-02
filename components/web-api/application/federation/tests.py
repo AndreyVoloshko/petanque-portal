@@ -2986,6 +2986,35 @@ class TournamentListingPageTests(TestCase):
             with self.subTest(route=route):
                 self.assertNotContains(self.client.get(route), 'cdn.datatables.net/')
 
+    def test_tournament_export_offers_csv_and_json_only(self):
+        tournament = self.create_tournament('Teams Cup')
+        export_url = f'/tournament/team_export/{tournament.pk}'
+        detail = self.client.get(f'/tournament/{tournament.pk}')
+
+        self.assertNotContains(detail, f'{export_url}?format=html')
+        for export_format in ('csv', 'json'):
+            self.assertContains(detail, f'{export_url}?format={export_format}')
+        for query in ({}, {'format': 'html'}):
+            self.assertEqual(self.client.get(export_url, query).status_code, 404)
+
+    def test_statistics_renders_an_empty_year(self):
+        self.client.cookies[settings.LANGUAGE_COOKIE_NAME] = 'en'
+        response = self.client.get('/statistics/2000/')
+
+        self.assertContains(response, 'No competitions found')
+        self.assertNotContains(response, '/style-v2.css')
+
+    def test_statistics_counts_competitions_by_organizing_club(self):
+        club = Club.objects.create(name='Organizing Club', short_name='Organizers')
+        self.create_tournament('First Cup', club=club)
+        self.create_tournament('Second Cup', club=club)
+        self.create_tournament('Cup without a club')
+
+        response = self.client.get('/statistics/')
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.context['tournaments_data']['clubs'], [{'club': club, 'count': 2}])
+
     def test_team_power_sort_and_page_links_are_server_rendered(self):
         tournament = self.create_tournament('Team pagination cup', players_min=1)
         for index in range(26):

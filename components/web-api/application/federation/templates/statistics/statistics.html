@@ -4,123 +4,120 @@
 
 {% block content %}
 
-<style>
-    .row {
-        display: flex;
-        flex-wrap: wrap;
-    }
-    .row > [class*='col-'] {
-        display: flex;
-        flex-direction: column;
-    }
-</style>
+<header class="mb-4">
+    <h1 class="mb-2">{{ page_title }}</h1>
+    <p class="mb-0 text-body-secondary">
+        {% trans "Total competitions for the selected period" %}
+        <span class="badge text-bg-primary">{{ tournaments_all|length }}</span>
+    </p>
+</header>
 
-<div class="row">
-    <div class="col-lg-2">
-        <nav class="nav nav-pills flex-column p-2 rounded">
-            <a href="{% url 'statistics' %}" class="force-follow-link nav-link {% if 'None' == active_period %}active{% endif %}">
+<div class="row g-3">
+    <aside class="col-lg-2">
+        <nav class="portal-panel nav nav-pills flex-nowrap flex-lg-column gap-1 p-2 overflow-auto" aria-label="{% trans 'Year' %}">
+            <a href="{% url 'statistics' %}" class="nav-link flex-shrink-0{% if active_period == 'None' %} active{% endif %}"{% if active_period == 'None' %} aria-current="page"{% endif %}>
                 {% trans "Overall" %}
             </a>
             {% for period in periods %}
-                <a href="{% url 'statistics' year=period.year %}" class="force-follow-link nav-link {% if period.year == active_period %}active{% endif %}">
+                <a href="{% url 'statistics' year=period.year %}" class="nav-link flex-shrink-0{% if period.year == active_period %} active{% endif %}"{% if period.year == active_period %} aria-current="page"{% endif %}>
                     {{ period.title }}
                 </a>
             {% endfor %}
         </nav>
-    </div>
+    </aside>
 
     <div class="col-lg-10">
-        <h3>{% trans "Ukrainian Petanque Federation portal statistics" %}</h3>
-        <h5>{% trans "Total competitions for the selected period" %}: <span class="badge bg-primary">{{ tournaments_all|length }}</span></h5>
-
-        <div class="row">
-            <!-- Країни -->
-            <div class="col-lg-4">
-                <section class="p-3 rounded shadow">
-                    <h5 class="pb-2 border-bottom">{% trans "Countries" %}</h5>
-                    <table class="table table-hover">
+        {% if tournaments_all %}
+        <div class="row row-cols-1 row-cols-md-2 row-cols-xl-3 g-3">
+            <div class="col d-flex flex-column gap-3">
+                <section class="portal-panel p-3">
+                    <h2 class="h5 pb-2 border-bottom">{% trans "Countries" %}</h2>
+                    <table class="table table-sm table-hover align-middle text-break mb-0">
                         <thead>
                             <tr>
-                                <th>{% trans "Country" %}</th>
-                                <th>{% trans "Competitions" %}</th>
-                                <th>{% trans "Teams" %}</th>
+                                <th scope="col">{% trans "Country" %}</th>
+                                <th scope="col" class="text-end text-nowrap">{% trans "Competitions" %}</th>
+                                <th scope="col" class="text-end text-nowrap">{% trans "Teams" %}</th>
                             </tr>
                         </thead>
                         <tbody>
                             {% for country in tournaments_data.countries %}
                                 <tr>
-                                    <td>{{ country.country|country_icon|safe }}</td>
-                                    <td>{{ country.count }}</td>
-                                    <td>{{ country.teams }}</td>
+                                    <td>{% if country.country %}{{ country.country|country_icon|safe }}{% else %}{% trans "Country not specified" %}{% endif %}</td>
+                                    <td class="text-end">{{ country.count }}</td>
+                                    <td class="text-end">{{ country.teams }}</td>
                                 </tr>
                             {% endfor %}
                         </tbody>
                     </table>
                 </section>
 
-                <section class="mt-3">
-                    <h5 class="pb-2 border-bottom">{% trans "Largest competitions" %}</h5>
-                    <ul class="list-group mb-3">
-                        <li class="list-group-item">
+                <section class="portal-panel p-3">
+                    <h2 class="h5 pb-2 border-bottom">{% trans "Largest competitions" %}</h2>
+                    <ul class="list-group list-group-flush">
+                        <li class="list-group-item px-0">
                             {% trans "Largest competition by athletes" %}: <br />
-                            <a href="{% url 'tournament' id=tournaments_data.ua_biggest_tournament_players.pk %}">{{ tournaments_data.ua_biggest_tournament_players|tournament_display_name }}</a>
+                            {% if tournaments_data.ua_biggest_tournament_players %}
+                                <a href="{% url 'tournament' id=tournaments_data.ua_biggest_tournament_players.pk %}">{{ tournaments_data.ua_biggest_tournament_players|tournament_display_name }}</a>
+                            {% else %}—{% endif %}
                         </li>
-                        <li class="list-group-item">
-                            {% trans "Largest number of athletes" %}: <span class="badge bg-primary">{{ tournaments_data.ua_biggest_tournament_players_count }}</span>
+                        <li class="list-group-item px-0">
+                            {% trans "Largest number of athletes" %}: <span class="badge text-bg-primary">{{ tournaments_data.ua_biggest_tournament_players_count|default:0 }}</span>
                         </li>
-                        <li class="list-group-item">
+                        <li class="list-group-item px-0">
                             {% trans "Largest competition by teams" %}: <br />
-                            <a href="{% url 'tournament' id=tournaments_data.ua_biggest_tournament.pk %}">{{ tournaments_data.ua_biggest_tournament|tournament_display_name }}</a>
+                            {% if tournaments_data.ua_biggest_tournament %}
+                                <a href="{% url 'tournament' id=tournaments_data.ua_biggest_tournament.pk %}">{{ tournaments_data.ua_biggest_tournament|tournament_display_name }}</a>
+                            {% else %}—{% endif %}
                         </li>
-                        <li class="list-group-item">
-                            {% trans "Largest number of teams" %}: <span class="badge bg-primary">{{ tournaments_data.ua_biggest_tournament|teams_count }}</span>
+                        <li class="list-group-item px-0">
+                            {% trans "Largest number of teams" %}: <span class="badge text-bg-primary">{% if tournaments_data.ua_biggest_tournament %}{{ tournaments_data.ua_biggest_tournament|teams_count }}{% else %}0{% endif %}</span>
                         </li>
-                        <li class="list-group-item">
-                            {% trans "Average number of teams" %}: <span class="badge bg-primary">{{ tournaments_data.ua_avg_teams_count }}</span>
+                        <li class="list-group-item px-0">
+                            {% trans "Average number of teams" %}: <span class="badge text-bg-primary">{{ tournaments_data.ua_avg_teams_count }}</span>
                         </li>
-                        <li class="list-group-item">
-                            {% trans "Average number of athletes" %}: <span class="badge bg-primary">{{ tournaments_data.ua_avg_players_count }}</span>
+                        <li class="list-group-item px-0">
+                            {% trans "Average number of athletes" %}: <span class="badge text-bg-primary">{{ tournaments_data.ua_avg_players_count }}</span>
                         </li>
                     </ul>
                 </section>
             </div>
 
-            <!-- Клуби та Організатори -->
-            <div class="col-lg-4">
-                <section class="p-3 rounded shadow">
-                    <h5 class="pb-2 border-bottom">{% trans "Clubs" %}</h5>
-                    <table class="table table-hover">
+            <div class="col d-flex flex-column gap-3">
+                <section class="portal-panel p-3">
+                    <h2 class="h5 pb-2 border-bottom">{% trans "Clubs" %}</h2>
+                    <table class="table table-sm table-hover align-middle text-break mb-0">
                         <thead>
                             <tr>
-                                <th>{% trans "Club" %}</th>
-                                <th>{% trans "Competitions" %}</th>
+                                <th scope="col">{% trans "Club" %}</th>
+                                <th scope="col" class="text-end text-nowrap">{% trans "Competitions" %}</th>
                             </tr>
                         </thead>
                         <tbody>
                             {% for club in tournaments_data.clubs %}
                                 <tr>
                                     <td><a href="{% url 'club' id=club.club.pk %}">{{ club.club.short_name }}</a></td>
-                                    <td>{{ club.count }}</td>
+                                    <td class="text-end">{{ club.count }}</td>
                                 </tr>
                             {% endfor %}
                         </tbody>
                     </table>
                 </section>
 
-                <section class="p-3 rounded shadow mt-3">
-                    <h5 class="pb-2 border-bottom">{% trans "Organizers" %}</h5>
-                    <table class="table table-hover">
+                <section class="portal-panel p-3">
+                    <h2 class="h5 pb-2 border-bottom">{% trans "Organizers" %}</h2>
+                    <table class="table table-sm table-hover align-middle text-break mb-0">
                         <thead>
                             <tr>
-                                <th>{% trans "Organizer" %}</th>
-                                <th>{% trans "Competitions" %}</th>
+                                <th scope="col">{% trans "Organizer" %}</th>
+                                <th scope="col" class="text-end text-nowrap">{% trans "Competitions" %}</th>
                             </tr>
                         </thead>
                         <tbody>
                             {% for organizer in tournaments_data.organizers %}
                                 <tr>
                                     <td>{{ organizer.player|user_profile_link|safe }}</td>
-                                    <td>{{ organizer.count }}</td>
+                                    <td class="text-end">{{ organizer.count }}</td>
                                 </tr>
                             {% endfor %}
                         </tbody>
@@ -128,15 +125,14 @@
                 </section>
             </div>
 
-            <!-- Дисципліни та Місця проведення -->
-            <div class="col-lg-4">
-                <section class="p-3 rounded shadow">
-                    <h5 class="pb-2 border-bottom">{% trans "Disciplines (Ukraine)" %}</h5>
-                    <table class="table table-hover">
+            <div class="col d-flex flex-column gap-3">
+                <section class="portal-panel p-3">
+                    <h2 class="h5 pb-2 border-bottom">{% trans "Disciplines (Ukraine)" %}</h2>
+                    <table class="table table-sm table-hover align-middle text-break mb-0">
                         <thead>
                             <tr>
-                                <th>{% trans "Discipline" %}</th>
-                                <th>{% trans "Competitions" %}</th>
+                                <th scope="col">{% trans "Discipline" %}</th>
+                                <th scope="col" class="text-end text-nowrap">{% trans "Competitions" %}</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -151,27 +147,27 @@
                                             {{ players_count }} <i class="bi bi-person"></i>
                                         {% endif %}
                                     </td>
-                                    <td>{{ count }}</td>
+                                    <td class="text-end">{{ count }}</td>
                                 </tr>
                             {% endfor %}
                         </tbody>
                     </table>
                 </section>
 
-                <section class="p-3 rounded shadow mt-3">
-                    <h5 class="pb-2 border-bottom">{% trans "Venues (Ukraine)" %}</h5>
-                    <table class="table table-hover">
+                <section class="portal-panel p-3">
+                    <h2 class="h5 pb-2 border-bottom">{% trans "Venues (Ukraine)" %}</h2>
+                    <table class="table table-sm table-hover align-middle text-break mb-0">
                         <thead>
                             <tr>
-                                <th>{% trans "Venue" %}</th>
-                                <th>{% trans "Competitions" %}</th>
+                                <th scope="col">{% trans "Venue" %}</th>
+                                <th scope="col" class="text-end text-nowrap">{% trans "Competitions" %}</th>
                             </tr>
                         </thead>
                         <tbody>
                             {% for place, count in tournaments_data.ua_places.items %}
                                 <tr>
                                     <td>{{ place }}</td>
-                                    <td>{{ count }}</td>
+                                    <td class="text-end">{{ count }}</td>
                                 </tr>
                             {% endfor %}
                         </tbody>
@@ -179,7 +175,9 @@
                 </section>
             </div>
         </div>
+        {% else %}
+            <p class="portal-panel text-body-secondary mb-0">{% trans "No competitions found" %}</p>
+        {% endif %}
     </div>
 </div>
-
 {% endblock %}

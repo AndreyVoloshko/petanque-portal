@@ -2,7 +2,7 @@ from operator import itemgetter
 from collections import OrderedDict
 
 from django.shortcuts import render
-from django.shortcuts import get_object_or_404
+from django.http import Http404
 from django.db.models import Count
 from django.conf import settings
 from django.utils.translation import gettext_lazy as _
@@ -11,6 +11,9 @@ from federation.helpers.general import get_model
 
 
 def statistics(request, year=None):
+    if year is not None and (not year.isdecimal() or len(year) > 4 or int(year) == 0):
+        raise Http404
+
     tournament_model = get_model('Tournament')
     player_model = get_model('Player')
     season_model = get_model('Season')
@@ -81,22 +84,24 @@ def statistics(request, year=None):
                 tournaments_data['foreign_biggest_tournament_players_count'] = (teams_count * int(tournament.number_of_players_in_team_min))
 
         # countries
-        if tournament.country.code not in tournaments_data['countries']:
-            tournaments_data['countries'][tournament.country.code] = {
+        country_code = tournament.country.code if tournament.country else ''
+        if country_code not in tournaments_data['countries']:
+            tournaments_data['countries'][country_code] = {
                 'country': tournament.country,
                 'count': 0,
                 'teams': 0
             }
 
-        tournaments_data['countries'][tournament.country.code]['count'] += 1
-        tournaments_data['countries'][tournament.country.code]['teams'] += tournament.get_teams().count()
+        tournaments_data['countries'][country_code]['count'] += 1
+        tournaments_data['countries'][country_code]['teams'] += tournament.get_teams().count()
 
         # clubs
-        if tournament.organizer_club is not None and tournament.organizer_club.pk not in tournaments_data['clubs']:
-            tournaments_data['clubs'][tournament.organizer_club.pk] = {
+        if tournament.organizer_club_id is not None:
+            club = tournaments_data['clubs'].setdefault(tournament.organizer_club_id, {
                 'club': tournament.organizer_club,
                 'count': 0
-            }
+            })
+            club['count'] += 1
 
         # organizers
         if tournament.main_organizer is not None and tournament.main_organizer.pk not in tournaments_data['organizers']:
@@ -149,7 +154,8 @@ def statistics(request, year=None):
     else:
         tournaments_data['foreign_avg_teams_count'] = 0
 
-    tournaments_data['ua_avg_players_count'] = int(sum(tournaments_data['ua_players_count']) / len(tournaments_data['ua_players_count']))
+    ua_players = tournaments_data['ua_players_count']
+    tournaments_data['ua_avg_players_count'] = int(sum(ua_players) / len(ua_players)) if ua_players else 0
 
     if len(tournaments_data['foreign_players_count']) > 0:
         tournaments_data['foreign_avg_players_count'] = int(sum(tournaments_data['foreign_players_count']) / len(tournaments_data['foreign_players_count']))

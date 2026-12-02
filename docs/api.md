@@ -189,7 +189,7 @@ Returns tournament data with registered teams and players.
 
 | Parameter | Type | Required | Description |
 |-----------|------|----------|-------------|
-| `format` | `json` \| `csv` | Yes | Use `json` or `csv`; defaults to HTML |
+| `format` | `json` \| `csv` | Yes | Use `json` or `csv` |
 
 **Response (JSON)**
 
