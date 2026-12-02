@@ -1,10 +1,6 @@
 (function(window, document, $) {
     'use strict';
 
-    if (!$) {
-        return;
-    }
-
     var portal = window.PetanquePortal = window.PetanquePortal || {};
 
     var RESPONSIVE_QUERIES = {
@@ -17,13 +13,9 @@
         tablet: 30,
         mobile: 25
     };
-    var TOOLTIP_SELECTOR = '[data-bs-toggle="tooltip"], [data-toggle="tooltip"]';
-    var TOOLTIP_DATA_OFFSET = '0,2';
-    var TOOLTIP_OFFSET = [0, 2];
-    var TOUCH_TOOLTIP_QUERY = window.matchMedia
-        ? window.matchMedia('(hover: none), (pointer: coarse)')
-        : null;
-    var activeTooltipTrigger = null;
+    const TOOLTIP_SELECTOR = '[data-bs-toggle="tooltip"], [data-toggle="tooltip"]';
+    let activeTooltipTrigger = null;
+    let hoveredTooltipTrigger = null;
 
     function mediaMatches(queryName) {
         if (!window.matchMedia || !RESPONSIVE_QUERIES[queryName]) {
@@ -57,193 +49,97 @@
         return 'desktop';
     }
 
-    function findWithSelf(root, selector) {
-        var $root = root && root.jquery ? root : $(root || document);
-
-        return $root.filter(selector).add($root.find(selector));
+    function tooltipTrigger(node) {
+        return node instanceof Element ? node.closest(TOOLTIP_SELECTOR) : null;
     }
 
-    function bootstrapTooltipApi() {
-        return window.bootstrap && window.bootstrap.Tooltip;
+    function hideTooltip() {
+        if (!activeTooltipTrigger) return;
+
+        window.bootstrap?.Tooltip.getInstance(activeTooltipTrigger)?.hide();
+        activeTooltipTrigger = null;
     }
 
-    function getBootstrapTooltip(element) {
-        var Tooltip = bootstrapTooltipApi();
+    function showTooltip(trigger) {
+        if (trigger === activeTooltipTrigger) return;
 
-        if (!Tooltip || !Tooltip.getInstance) {
-            return null;
-        }
+        hideTooltip();
+        const Tooltip = window.bootstrap?.Tooltip;
+        if (!Tooltip) return;
 
-        return Tooltip.getInstance(element);
-    }
-
-    function createBootstrapTooltip(element) {
-        var Tooltip = bootstrapTooltipApi();
-
-        if (!Tooltip) {
-            return null;
-        }
-
-        if (Tooltip.getOrCreateInstance) {
-            return Tooltip.getOrCreateInstance(element, {
-                container: 'body',
-                offset: TOOLTIP_OFFSET
-            });
-        }
-
-        return Tooltip.getInstance(element) || new Tooltip(element, {
+        const tooltip = Tooltip.getOrCreateInstance(trigger, {
             container: 'body',
-            offset: TOOLTIP_OFFSET
+            offset: [0, 2],
+            trigger: 'manual',
+            // Keep show, hide, and disposal synchronous when replacing list rows.
+            animation: false
         });
+        tooltip.show();
+        if (trigger.hasAttribute('aria-describedby')) activeTooltipTrigger = trigger;
     }
 
-    function disposeJqueryTooltip($element) {
-        if (!$.fn.tooltip || !$element.data('bs.tooltip')) {
-            return;
-        }
+    function disposeTooltips(root) {
+        if (root.contains(activeTooltipTrigger)) hideTooltip();
+        if (root.contains(hoveredTooltipTrigger)) hoveredTooltipTrigger = null;
 
-        try {
-            $element.tooltip('dispose');
-        } catch (error) {
-            $element.tooltip('destroy');
-        }
-    }
-
-    function disposeTooltip(element) {
-        var tooltip = getBootstrapTooltip(element);
-
-        if (tooltip && tooltip.dispose) {
-            tooltip.dispose();
-            return;
-        }
-
-        disposeJqueryTooltip($(element));
-    }
-
-    function prepareTooltip(element) {
-        $(element).attr('data-bs-offset', TOOLTIP_DATA_OFFSET);
-    }
-
-    function initTooltip(element, showImmediately) {
-        var tooltip;
-        var $element = $(element);
-
-        prepareTooltip(element);
-
-        if (bootstrapTooltipApi()) {
-            tooltip = createBootstrapTooltip(element);
-            if (showImmediately && tooltip && tooltip.show) {
-                tooltip.show();
-            }
-            return;
-        }
-
-        if ($.fn.tooltip) {
-            if (!$element.data('bs.tooltip')) {
-                $element.tooltip({
-                    container: 'body',
-                    offset: TOOLTIP_OFFSET
-                });
-            }
-
-            if (showImmediately) {
-                $element.tooltip('show');
-            }
+        for (const trigger of root.querySelectorAll(TOOLTIP_SELECTOR)) {
+            window.bootstrap?.Tooltip.getInstance(trigger)?.dispose();
         }
     }
 
-    function refreshTooltips(root) {
-        findWithSelf(root, TOOLTIP_SELECTOR).each(function() {
-            initTooltip(this, false);
-        });
-    }
+    document.addEventListener('pointerover', event => {
+        if (event.pointerType === 'touch') return;
 
-    function disableTooltips(root) {
-        findWithSelf(root, TOOLTIP_SELECTOR).each(function() {
-            disposeTooltip(this);
-            $(this)
-                .removeAttr('data-bs-toggle data-toggle data-bs-placement data-placement')
-                .removeAttr('data-bs-container data-container data-bs-offset')
-                .removeAttr('data-bs-original-title data-original-title')
-                .removeAttr('aria-describedby title');
-        });
-    }
+        const trigger = tooltipTrigger(event.target);
+        if (!trigger || tooltipTrigger(event.relatedTarget) === trigger) return;
 
-    function isTouchTooltipDevice() {
-        return TOUCH_TOOLTIP_QUERY ? TOUCH_TOOLTIP_QUERY.matches : false;
-    }
+        hoveredTooltipTrigger = trigger;
+        showTooltip(trigger);
+    });
 
-    function isTouchTooltipEvent(event) {
-        var originalEvent = event.originalEvent || event;
+    document.addEventListener('pointerout', event => {
+        const trigger = hoveredTooltipTrigger;
+        if (event.pointerType === 'touch' || !trigger || !trigger.contains(event.target)
+            || tooltipTrigger(event.relatedTarget) === trigger) return;
 
-        return isTouchTooltipDevice() ||
-            originalEvent.pointerType === 'touch' ||
-            originalEvent.type === 'touchstart';
-    }
+        hoveredTooltipTrigger = null;
+        const focused = document.activeElement;
+        const hasKeyboardFocus = trigger.contains(focused) && focused.matches(':focus-visible');
+        if (trigger === activeTooltipTrigger && !hasKeyboardFocus) hideTooltip();
+    });
 
-    function isTooltipVisible(element) {
-        var tooltipId = element.getAttribute('aria-describedby');
+    document.addEventListener('focusin', event => {
+        const trigger = tooltipTrigger(event.target);
+        if (trigger && event.target.matches(':focus-visible')) showTooltip(trigger);
+    });
 
-        return Boolean(tooltipId && document.getElementById(tooltipId));
-    }
-
-    function hideTooltip(element) {
-        var tooltip = getBootstrapTooltip(element);
-        var $element = $(element);
-
-        if (tooltip && tooltip.hide) {
-            tooltip.hide();
-        } else if ($.fn.tooltip && $element.data('bs.tooltip')) {
-            $element.tooltip('hide');
+    document.addEventListener('focusout', event => {
+        const trigger = activeTooltipTrigger;
+        if (trigger && trigger !== hoveredTooltipTrigger && trigger.contains(event.target)
+            && !trigger.contains(event.relatedTarget)) {
+            hideTooltip();
         }
+    });
 
-        $element.trigger('blur');
-    }
+    document.addEventListener('pointerup', event => {
+        if (event.pointerType !== 'touch' || !(event.target instanceof Element)
+            || event.target.closest('.tooltip')) return;
 
-    function hideAllTooltips(exceptElement) {
-        $(TOOLTIP_SELECTOR).each(function() {
-            if (this !== exceptElement) {
-                hideTooltip(this);
-            }
-        });
-    }
-
-    function handleTouchTooltipTap(event) {
-        var trigger;
-
-        if (!isTouchTooltipEvent(event)) {
-            return;
+        const trigger = tooltipTrigger(event.target);
+        if (!trigger || trigger === activeTooltipTrigger || trigger.closest('a[href]')) {
+            hideTooltip();
+        } else {
+            showTooltip(trigger);
         }
+    });
 
-        if ($(event.target).closest('.tooltip').length) {
-            return;
-        }
+    document.addEventListener('keydown', event => {
+        if (event.key === 'Escape') hideTooltip();
+    });
 
-        trigger = $(event.target).closest(TOOLTIP_SELECTOR)[0];
-
-        if (!trigger) {
-            hideAllTooltips();
-            activeTooltipTrigger = null;
-            return;
-        }
-
-        if ($(trigger).is('a[href]')) {
-            hideAllTooltips(trigger);
-            activeTooltipTrigger = trigger;
-            return;
-        }
-
-        if (isTooltipVisible(trigger)) {
-            event.preventDefault();
-            event.stopImmediatePropagation();
-            hideTooltip(trigger);
-            activeTooltipTrigger = null;
-            return;
-        }
-
-        hideAllTooltips(trigger);
-        activeTooltipTrigger = trigger;
-    }
+    document.addEventListener('hidden.bs.tooltip', event => {
+        if (event.target === activeTooltipTrigger) activeTooltipTrigger = null;
+    });
 
     function initRowClicks() {
         $(document).on('click', '#players tbody tr.players-row, #clubs tbody tr.clubs-row, .player-tournament-row', function(event) {
@@ -290,7 +186,6 @@
     }
 
     function initPortalUi() {
-        refreshTooltips(document);
         initRowClicks();
         initTournamentNotesCards();
 
@@ -305,38 +200,12 @@
         });
     }
 
-    $(document)
-        .on(window.PointerEvent ? 'pointerdown' : 'touchstart', handleTouchTooltipTap)
-        .on('show.bs.tooltip', function(event) {
-            if (!isTouchTooltipDevice()) {
-                return;
-            }
-
-            hideAllTooltips(event.target);
-            activeTooltipTrigger = event.target;
-        })
-        .on('hidden.bs.tooltip', function(event) {
-            if (activeTooltipTrigger === event.target) {
-                activeTooltipTrigger = null;
-            }
-        })
-        .on('pointerover', TOOLTIP_SELECTOR, function() {
-            initTooltip(this, true);
-        })
-        .on('focusin', TOOLTIP_SELECTOR, function() {
-            initTooltip(this, true);
-        });
-
     portal.responsive = {
         pageSize: responsivePageSize,
         layout: responsiveLayout
     };
 
-    portal.tooltips = {
-        disable: disableTooltips,
-        hideAll: hideAllTooltips,
-        refresh: refreshTooltips
-    };
+    portal.tooltips = { dispose: disposeTooltips };
 
-    $(initPortalUi);
+    if ($) $(initPortalUi);
 })(window, document, window.jQuery);

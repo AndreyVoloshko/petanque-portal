@@ -62,9 +62,8 @@
                 history.pushState({portalListEntry: entry}, '', url);
             }
 
-            window.PetanquePortal?.tooltips.disable(region);
+            window.PetanquePortal?.tooltips.dispose(region);
             region.replaceChildren(...nextRegion.childNodes);
-            window.PetanquePortal?.tooltips.refresh(region);
 
             const footer = region.querySelector('.portal-list-footer');
             const target = preserveFocus && [...region.querySelectorAll('a, button, input, select, summary')]

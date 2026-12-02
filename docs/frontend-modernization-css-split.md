@@ -516,3 +516,9 @@ Records, Statistics, and the error pages use the Bootstrap theme, shared shell, 
 - Rebuilt the existing Docker Compose web service with its existing PostgreSQL data and volumes.
 - Chrome passed layout and keyboard checks between 320 and 1440 px. Django rendered production-mode 404 and 500 responses in Ukrainian and English, and Chrome checked the resulting pages with the local assets.
 - All 70 targeted Django tests passed. The local tournament menu exposed CSV and JSON, both downloaded successfully, and the default and explicit HTML export URLs returned 404.
+
+### Native Bootstrap tooltips
+
+The shared script uses one Bootstrap tooltip instance per trigger and shows one tooltip at a time. It handles hover, keyboard focus, Escape, repeat taps, and outside taps through native DOM events. In-place list updates dispose of tooltips before removing the old results. Tooltip transitions are disabled so dismissal and disposal finish before the markup changes.
+
+`portal-ui.js` fell from 342 to 211 lines and from 9,610 to 6,892 raw bytes. The shared jQuery include still supports row navigation, tournament notes editing, and legacy link handling.
