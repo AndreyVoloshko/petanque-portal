@@ -1,15 +1,15 @@
 {% extends "common/page_base.html" %}
-{% load i18n %}
+{% load app_filters i18n %}
 
 {% block content %}
-<div class="calendar-page">
-    <header class="calendar-page-header">
+<div class="calendar-page d-grid gap-4 mx-auto">
+    <header class="calendar-page-header d-flex flex-wrap align-items-center justify-content-between">
         <h1 class="mb-0">{% trans "Calendar" %}</h1>
-        <nav class="calendar-actions" aria-label="{% trans 'Calendar view' %}">
-            <a href="{{ month_url }}" class="btn {% if calendar_view == 'month' %}btn-primary{% else %}btn-outline-primary{% endif %}"{% if calendar_view == 'month' %} aria-current="page"{% endif %}>
+        <nav class="calendar-actions d-flex flex-wrap align-items-center gap-2" aria-label="{% trans 'Calendar view' %}">
+            <a href="{{ month_url }}" class="btn d-inline-flex align-items-center justify-content-center gap-2 fw-semibold {% if calendar_view == 'month' %}btn-primary{% else %}btn-outline-primary{% endif %}"{% if calendar_view == 'month' %} aria-current="page"{% endif %}>
                 <i class="bi bi-calendar3" aria-hidden="true"></i> {% trans "Month" %}
             </a>
-            <a href="{{ list_url }}" class="btn {% if calendar_view == 'list' %}btn-primary{% else %}btn-outline-primary{% endif %}"{% if calendar_view == 'list' %} aria-current="page"{% endif %}>
+            <a href="{{ list_url }}" class="btn d-inline-flex align-items-center justify-content-center gap-2 fw-semibold {% if calendar_view == 'list' %}btn-primary{% else %}btn-outline-primary{% endif %}"{% if calendar_view == 'list' %} aria-current="page"{% endif %}>
                 <i class="bi bi-list-ul" aria-hidden="true"></i> {% trans "List" %}
             </a>
         </nav>
@@ -26,9 +26,9 @@
         {% for month in months %}
             <section class="portal-panel" aria-labelledby="calendar-list-{{ month.grouper }}">
                 <h2 class="calendar-list-month h4" id="calendar-list-{{ month.grouper }}">{{ month.list.0.start_date|date:"F Y" }}</h2>
-                <ul class="calendar-event-list">
+                <ul class="calendar-event-list list-unstyled mb-0">
                     {% for tournament in month.list %}
-                        {% include "tournaments/calendar/event.html" with tournament=tournament show_date=True only %}
+                        {% include "tournaments/calendar/event.html" with tournament=tournament show_date=True foreign_location=foreign_locations|get_item:tournament.pk only %}
                     {% endfor %}
                 </ul>
                 {% if forloop.last %}

@@ -1,29 +1,29 @@
 {% load app_filters i18n %}
 {% url 'tournaments_calendar' as calendar_url %}
 <section class="portal-panel calendar-month-panel" aria-labelledby="calendar-month-title">
-    <header class="calendar-page-header mb-3">
+    <header class="calendar-page-header d-flex flex-wrap align-items-center justify-content-between mb-3">
         <h2 class="h4 mb-0" id="calendar-month-title">{{ calendar_month|date:"F Y" }}</h2>
-        <nav class="calendar-actions" aria-labelledby="calendar-month-title">
+        <nav class="calendar-actions d-flex flex-wrap align-items-center gap-2" aria-labelledby="calendar-month-title">
             {% if previous_month %}
-                <a class="btn btn-outline-primary" href="{{ calendar_url }}?month={{ previous_month|date:'Y-m' }}" aria-label="{% trans 'Previous month' %}">
+                <a class="btn btn-outline-primary d-inline-flex align-items-center justify-content-center gap-2 fw-semibold" href="{{ calendar_url }}?month={{ previous_month|date:'Y-m' }}" aria-label="{% trans 'Previous month' %}">
                     <i class="bi bi-chevron-left" aria-hidden="true"></i>
                 </a>
             {% endif %}
-            <a class="btn btn-primary" href="{{ calendar_url }}">
+            <a class="btn btn-primary d-inline-flex align-items-center justify-content-center gap-2 fw-semibold" href="{{ calendar_url }}">
                 <i class="bi bi-calendar-check" aria-hidden="true"></i> {% trans "Today" %}
             </a>
             {% if next_month %}
-                <a class="btn btn-outline-primary" href="{{ calendar_url }}?month={{ next_month|date:'Y-m' }}" aria-label="{% trans 'Next month' %}">
+                <a class="btn btn-outline-primary d-inline-flex align-items-center justify-content-center gap-2 fw-semibold" href="{{ calendar_url }}?month={{ next_month|date:'Y-m' }}" aria-label="{% trans 'Next month' %}">
                     <i class="bi bi-chevron-right" aria-hidden="true"></i>
                 </a>
             {% endif %}
         </nav>
     </header>
 
-    <table class="calendar-grid" aria-labelledby="calendar-month-title">
+    <table class="calendar-grid w-100 overflow-hidden" aria-labelledby="calendar-month-title">
         <thead>
             <tr>
-                {% for weekday in weekdays %}<th scope="col">{{ weekday }}</th>{% endfor %}
+                {% for weekday in weekdays %}<th class="text-center small px-1 py-2" scope="col">{{ weekday }}</th>{% endfor %}
             </tr>
         </thead>
         <tbody>
@@ -32,29 +32,29 @@
                     {% for day in week %}
                         {% if day %}
                             <td data-date="{{ day.date|date:'Y-m-d' }}"{% if day.is_today %} class="calendar-cell-today"{% endif %}>
+                                {% with day_iso=day.date|date:'Y-m-d' %}
+                                <time class="calendar-day-number align-items-center justify-content-center rounded-circle fw-semibold mx-auto {% if day.events %}d-none d-lg-inline-flex{% else %}d-flex d-lg-inline-flex{% endif %}" datetime="{{ day_iso }}"{% if day.is_today %} aria-current="date"{% endif %}>{{ day.date.day }}</time>
                                 {% if day.events %}
-                                    <a class="calendar-day-link d-lg-none" href="#calendar-day-{{ day.date|date:'Y-m-d' }}"
+                                    <a class="calendar-day-link d-flex d-lg-none flex-column align-items-center justify-content-center gap-1" href="#calendar-day-{{ day_iso }}"
                                        aria-label="{% blocktrans with date=day.date|date:'j E Y' %}View competitions on {{ date }}{% endblocktrans %}">
-                                        <time class="calendar-day-number" datetime="{{ day.date|date:'Y-m-d' }}"{% if day.is_today %} aria-current="date"{% endif %}>{{ day.date.day }}</time>
-                                        <span class="calendar-day-dot" aria-hidden="true"></span>
+                                        <time class="calendar-day-number d-flex align-items-center justify-content-center rounded-circle fw-semibold m-0" datetime="{{ day_iso }}"{% if day.is_today %} aria-current="date"{% endif %}>{{ day.date.day }}</time>
                                     </a>
-                                {% endif %}
-                                <time class="calendar-day-number{% if day.events %} d-none d-lg-inline-flex{% endif %}" datetime="{{ day.date|date:'Y-m-d' }}"{% if day.is_today %} aria-current="date"{% endif %}>{{ day.date.day }}</time>
-                                {% if day.events %}
-                                    <ul class="calendar-grid-events d-none d-lg-grid">
+                                    <ul class="list-unstyled mb-0 d-none d-lg-grid gap-1">
                                         {% for tournament in day.events %}
-                                            {% foreign_tournament_location tournament as foreign_location %}
+                                            {% with foreign_location=foreign_locations|get_item:tournament.pk %}
                                             <li>
-                                                <a class="calendar-grid-event" href="{% url 'tournament' id=tournament.pk %}"{% if tournament.is_goes_to_rating %} data-rating{% endif %}>
+                                                <a class="calendar-grid-event d-block px-2 py-1 fw-medium small rounded-2" href="{% url 'tournament' id=tournament.pk %}"{% if tournament.is_goes_to_rating %} data-rating{% endif %}>
                                                     {% if foreign_location %}<span class="flag-icon flag-icon-{{ foreign_location.code|lower }}" role="img" aria-label="{{ foreign_location.name }}"></span>{% endif %}
                                                     {% if tournament.is_goes_to_rating %}<i class="bi bi-award" aria-hidden="true"></i>{% endif %}
                                                     {{ tournament.get_display_name }}
                                                     {% if tournament.is_goes_to_rating %}<span class="visually-hidden">({% trans "Rating tournament" %})</span>{% endif %}
                                                 </a>
                                             </li>
+                                            {% endwith %}
                                         {% endfor %}
                                     </ul>
                                 {% endif %}
+                                {% endwith %}
                             </td>
                         {% else %}
                             <td class="calendar-cell-blank"></td>
@@ -74,9 +74,9 @@
         {% for day in event_days %}
             <div class="calendar-agenda-day" id="calendar-day-{{ day.date|date:'Y-m-d' }}" tabindex="-1">
                 <h3 class="h6 mb-0"><time datetime="{{ day.date|date:'Y-m-d' }}">{{ day.date|date:"j E" }}</time></h3>
-                <ul class="calendar-event-list">
+                <ul class="calendar-event-list list-unstyled mb-0">
                     {% for tournament in day.events %}
-                        {% include "tournaments/calendar/event.html" with tournament=tournament only %}
+                        {% include "tournaments/calendar/event.html" with tournament=tournament foreign_location=foreign_locations|get_item:tournament.pk only %}
                     {% endfor %}
                 </ul>
             </div>

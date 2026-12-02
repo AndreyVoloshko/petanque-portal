@@ -117,7 +117,7 @@ dates because the year is in the group heading. Switching views preserves the
 month selected in the grid. Both views work without JavaScript and link to the
 competition detail pages.
 
-The calendar view lives in `views/calendar.py`. The JSON feed at
+The calendar view lives in `views/tournaments.py`. The JSON feed at
 `/api/tournaments/list/` continues to accept `start` and `end` in
 `views/api.py:tournaments_list`.
 

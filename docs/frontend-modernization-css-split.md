@@ -463,7 +463,7 @@ The inventory counts the two authored static stylesheets and all frontend source
 | Authored source | Forms | Calendar | Change |
 | --- | ---: | ---: | ---: |
 | `style-v2.css` | 870 lines / 17,031 B | 870 lines / 17,031 B | 0 lines / 0 B |
-| All authored CSS and SCSS | 10,621 lines / 224,521 B | 10,938 lines / 230,886 B | +317 lines / +6,365 B |
+| All authored CSS and SCSS | 10,621 lines / 224,521 B | 10,852 lines / 229,323 B | +231 lines / +4,802 B |
 
 ### Assets by route
 
@@ -482,8 +482,8 @@ These estimates compress each first-party asset independently at gzip level 9. T
 | Route | Raw CSS | Estimated gzip CSS | Raw JavaScript | Estimated gzip JavaScript |
 | --- | ---: | ---: | ---: | ---: |
 | Forms baseline | 276,503 B | 41,570 B | 18,039 B | 4,536 B |
-| Month | 260,182 B | 38,569 B | 8,429 B | 2,343 B |
-| List | 263,458 B | 39,556 B | 8,429 B | 2,343 B |
+| Month | 258,897 B | 38,337 B | 8,429 B | 2,343 B |
+| List | 262,173 B | 39,324 B | 8,429 B | 2,343 B |
 
 ### Observed browser transfer
 
@@ -491,10 +491,10 @@ Each result is the median of three cold Chrome loads at `http://localhost:60102/
 
 | Route | Viewport | CSS transfer | JavaScript transfer |
 | --- | ---: | ---: | ---: |
-| Month | 390 px | 57,521 → 53,996 B (−6.1%) | 124,955 → 24,856 B (−80.1%) |
-| Month | 1440 px | 57,575 → 54,016 B (−6.2%) | 124,918 → 24,847 B (−80.1%) |
-| List | 390 px | 57,521 → 55,467 B (−3.6%) | 124,955 → 24,884 B (−80.1%) |
-| List | 1440 px | 57,575 → 55,473 B (−3.7%) | 124,918 → 24,844 B (−80.1%) |
+| Month | 390 px | 57,521 → 53,833 B (−6.4%) | 124,955 → 24,857 B (−80.1%) |
+| Month | 1440 px | 57,575 → 53,709 B (−6.7%) | 124,918 → 24,877 B (−80.1%) |
+| List | 390 px | 57,521 → 55,311 B (−3.8%) | 124,955 → 24,851 B (−80.1%) |
+| List | 1440 px | 57,575 → 55,290 B (−4.0%) | 124,918 → 24,874 B (−80.1%) |
 
 ### Verification
 

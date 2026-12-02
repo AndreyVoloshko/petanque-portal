@@ -1,3 +1,7 @@
+from calendar import Calendar, monthrange
+from collections import defaultdict
+from datetime import date, timedelta
+
 from django.shortcuts import render
 from django.http import JsonResponse
 from federation.models.player import Player
@@ -15,6 +19,7 @@ from django.http import HttpResponse
 from django.conf import settings
 from django.urls import reverse
 from django.utils import formats, timezone
+from django.utils.dates import WEEKDAYS_ABBR
 from django.utils.html import escape
 from django.http import HttpResponseRedirect
 from django.utils.translation import get_language, gettext_lazy as _, ngettext
@@ -29,7 +34,6 @@ from federation.audit import (
 from federation.utils.pagination import pagination_links
 from federation.utils.rankings import rating_rank_map
 from federation.utils.request_devices import is_phone_request
-from federation.utils.tournament_locations import is_foreign_tournament, tournament_country_data, tournament_place_label
 from federation.utils.tournament_names import get_tournament_card_metadata
 
 
@@ -175,6 +179,30 @@ STATUS_LABELS = {
     'finished': _('Завершено'),
     'cancelled': _('Скасовано'),
 }
+COUNTRY_LABELS = {
+    'AT': {'uk': 'Австрія', 'en': 'Austria'},
+    'BE': {'uk': 'Бельгія', 'en': 'Belgium'},
+    'BG': {'uk': 'Болгарія', 'en': 'Bulgaria'},
+    'CZ': {'uk': 'Чехія', 'en': 'Czechia'},
+    'ES': {'uk': 'Іспанія', 'en': 'Spain'},
+    'FR': {'uk': 'Франція', 'en': 'France'},
+    'GR': {'uk': 'Греція', 'en': 'Greece'},
+    'HR': {'uk': 'Хорватія', 'en': 'Croatia'},
+    'HU': {'uk': 'Угорщина', 'en': 'Hungary'},
+    'IL': {'uk': 'Ізраїль', 'en': 'Israel'},
+    'LV': {'uk': 'Латвія', 'en': 'Latvia'},
+    'MY': {'uk': 'Малайзія', 'en': 'Malaysia'},
+    'NL': {'uk': 'Нідерланди', 'en': 'Netherlands'},
+    'PL': {'uk': 'Польща', 'en': 'Poland'},
+    'SK': {'uk': 'Словаччина', 'en': 'Slovakia'},
+    'UA': {'uk': 'Україна', 'en': 'Ukraine'},
+}
+COUNTRY_CODES_BY_NAME = {
+    label.lower(): code
+    for code, labels in COUNTRY_LABELS.items()
+    for label in labels.values()
+}
+COUNTRY_CODES_BY_NAME.update({'czech republic': 'CZ', 'словаччнина': 'SK'})
 PERIOD_LABELS = {
     'future': _('Майбутні'),
     'ongoing': _('Теперішні'),
@@ -334,8 +362,8 @@ def _build_tournament_row(tournament):
     has_draw_results = _has_draw_results(tournament)
     draw_results_url = f'{_DRAW_RESULTS_PAGE}?{urlencode({"ref": draw_ref})}' if has_draw_results else ''
     status = _tournament_status_data(tournament, has_draw_results)
-    country_data = tournament_country_data(tournament)
-    place_label = tournament_place_label(tournament, country_data)
+    country_data = _display_country_data(tournament)
+    place_label = _place_label(tournament, country_data)
     format_labels = metadata.get('format_tags') or [metadata.get('format')]
     format_labels = [label for label in format_labels if label]
     format_keys = [FORMAT_LABEL_TO_KEY.get(label, '') for label in format_labels]
@@ -361,7 +389,7 @@ def _build_tournament_row(tournament):
         'place_key': tournament.place or '',
         'country_name': country_data['name'],
         'country_code': country_data['code'].lower(),
-        'is_foreign': is_foreign_tournament(tournament),
+        'is_foreign': _is_foreign_tournament(tournament),
         'organizer_label': _organizer_label(tournament),
         'organizer_url': _organizer_url(tournament),
         'status': status,
@@ -534,6 +562,58 @@ def _openness_key(tournament):
     if tournament.category == 'fpu':
         return 'closed'
     return 'open'
+
+
+def _place_parts(place):
+    return [' '.join(part.lower().split()) for part in (place or '').split(',') if part.strip()]
+
+
+def _country_code(country):
+    return str(country.code or '') if country else ''
+
+
+def _place_country_code(place):
+    for part in _place_parts(place):
+        code = COUNTRY_CODES_BY_NAME.get(part)
+        if code:
+            return code
+    return ''
+
+
+def _display_country_data(tournament):
+    country = tournament.country
+    code = _place_country_code(tournament.place) or _country_code(country).upper()
+    name = COUNTRY_LABELS.get(code, {}).get(_current_language()) or (str(country.name or '') if country else '')
+    return {'code': code, 'name': name}
+
+
+def _place_label(tournament, country_data):
+    place = tournament.place or ''
+    country_name = country_data['name']
+    country_code = country_data['code']
+    current_country = getattr(settings, 'CURRENT_COUNTRY', None)
+    parts = _place_parts(place)
+
+    if any(COUNTRY_CODES_BY_NAME.get(part) == country_code for part in parts):
+        return country_name if len(parts) == 1 else place
+
+    if (
+        _is_foreign_tournament(tournament) and
+        country_name and
+        country_code != current_country
+    ):
+        return ', '.join(part for part in (place, country_name) if part)
+
+    return place or country_name or '—'
+
+
+def _is_foreign_tournament(tournament):
+    if tournament.category == 'away':
+        return True
+
+    current_country = getattr(settings, 'CURRENT_COUNTRY', None)
+    country_code = _country_code(tournament.country)
+    return bool(country_code and current_country and country_code != current_country)
 
 
 def _organizer_label(tournament):
@@ -1191,6 +1271,89 @@ def tournament_teams_export(request, id):
             'tournament': tournament,
             'teams': teams,
         })
+
+
+def _selected_month(value, today):
+    try:
+        return date.fromisoformat(f'{value}-01')
+    except ValueError:
+        return today.replace(day=1)
+
+
+def _calendar_locations(tournaments):
+    home_code = (settings.CURRENT_COUNTRY or '').upper()
+    locations = {}
+    for tournament in tournaments:
+        country = _display_country_data(tournament)
+        if country['code'] and country['code'] != home_code and (home_code or tournament.category == 'away'):
+            locations[tournament.pk] = {**country, 'place': _place_label(tournament, country)}
+    return locations
+
+
+def _calendar_month(month, today):
+    last_day = month.replace(day=monthrange(month.year, month.month)[1])
+    tournaments = Tournament.public_queryset().filter(
+        Q(start_date__gte=month) | Q(end_date__gte=month),
+        start_date__lte=last_day,
+    ).order_by('start_date', 'start_time', 'pk')
+    events_by_day = defaultdict(list)
+    for tournament in tournaments:
+        first = max(month, tournament.start_date)
+        event_end = max(tournament.start_date, tournament.end_date or tournament.start_date)
+        last = min(last_day, event_end)
+        for day in range(first.day, last.day + 1):
+            events_by_day[day].append(tournament)
+
+    days = {}
+    for day in range(1, last_day.day + 1):
+        current_date = month.replace(day=day)
+        days[day] = {'date': current_date, 'is_today': current_date == today, 'events': events_by_day[day]}
+    weeks = Calendar().monthdayscalendar(month.year, month.month)
+    return {
+        'weekdays': WEEKDAYS_ABBR.values(),
+        'weeks': [[days.get(day) for day in week] for week in weeks],
+        'event_days': [day for day in days.values() if day['events']],
+        'previous_month': (month - timedelta(days=1)).replace(day=1) if month > date.min else None,
+        'next_month': last_day + timedelta(days=1) if last_day < date.max else None,
+        'foreign_locations': _calendar_locations(tournaments),
+    }
+
+
+def tournaments_calendar(request):
+    today = timezone.localdate()
+    month = _selected_month(request.GET.get('month'), today)
+    calendar_view = 'list' if request.GET.get('view') == 'list' else 'month'
+    path = reverse('tournaments_calendar')
+    month_param = month.isoformat()[:7]
+    list_params = {'view': 'list', 'month': month_param}
+    context = {
+        'calendar_view': calendar_view,
+        'calendar_month': month,
+        'month_url': f'{path}?month={month_param}',
+        'list_url': f'{path}?{urlencode(list_params)}',
+    }
+
+    if calendar_view == 'list':
+        current_month = today.replace(day=1)
+        tournaments = Tournament.public_queryset().filter(start_date__gte=current_month).order_by(
+            'start_date', 'start_time', 'pk',
+        )
+        page = Paginator(tournaments, 25).get_page(request.GET.get('page'))
+        context.update({
+            'current_month': current_month,
+            'page_obj': page,
+            'foreign_locations': _calendar_locations(page),
+            'pagination_summary': _('Показано %(start)s–%(end)s з %(total)s турнірів') % {
+                'start': page.start_index(),
+                'end': page.end_index(),
+                'total': page.paginator.count,
+            },
+            **pagination_links(page, path, list_params),
+        })
+    else:
+        context.update(_calendar_month(month, today))
+
+    return render(request, 'tournaments/calendar.html', context)
 
 
 def _media_file_url(request, file_field):

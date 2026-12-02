@@ -11,6 +11,7 @@ from federation.models.tournament import Tournament
 class TournamentCalendarTests(TestCase):
     def setUp(self):
         self.path = reverse('tournaments_calendar')
+        self.enterContext(patch('django.utils.timezone.localdate', return_value=date(2026, 11, 29)))
 
     def create_tournament(
         self, name, start, end=None, start_time=time(10), processed=True, *, place='Kyiv', category='open', **fields,
@@ -47,8 +48,7 @@ class TournamentCalendarTests(TestCase):
         self.assertContains(response, reverse('tournament', args=[spanning.pk]))
 
     def test_defaults_to_current_month_for_an_invalid_month_query(self):
-        with patch('federation.views.calendar.timezone.localdate', return_value=date(2026, 11, 29)):
-            response = self.client.get(self.path, {'month': '2026-99', 'view': 'day'})
+        response = self.client.get(self.path, {'month': '2026-99', 'view': 'day'})
         self.assertEqual(response.context['calendar_view'], 'month')
         self.assertEqual(response.context['calendar_month'], date(2026, 11, 1))
         self.assertContains(response, 'calendar-cell-today')
@@ -61,8 +61,7 @@ class TournamentCalendarTests(TestCase):
         self.assertIsNone(last.context['next_month'])
         self.assertContains(last, 'data-date="9999-12-31"')
 
-    @patch('federation.views.calendar.timezone.localdate', return_value=date(2026, 11, 29))
-    def test_list_starts_in_current_month_and_preserves_order_across_pages(self, _localdate):
+    def test_list_starts_in_current_month_and_preserves_order_across_pages(self):
         self.create_tournament('Previous month event', date(2026, 10, 31))
         first = self.create_tournament('First of the month', date(2026, 11, 1))
         morning = self.create_tournament('Morning', date(2026, 11, 29), start_time=time(9))
@@ -84,8 +83,7 @@ class TournamentCalendarTests(TestCase):
         self.assertContains(second, 'id="calendar-list-2026-12"')
         self.assertEqual(list(second.context['page_obj']), december[21:])
 
-    @patch('federation.views.calendar.timezone.localdate', return_value=date(2026, 11, 29))
-    def test_list_shows_empty_current_month_before_future_events(self, _localdate):
+    def test_list_shows_empty_current_month_before_future_events(self):
         self.create_tournament('January cup', date(2027, 1, 10))
         self.client.cookies[settings.LANGUAGE_COOKIE_NAME] = 'en'
 
@@ -118,8 +116,7 @@ class TournamentCalendarTests(TestCase):
         ):
             with self.subTest(language=language):
                 self.client.cookies[settings.LANGUAGE_COOKIE_NAME] = language
-                with patch('federation.views.calendar.timezone.localdate', return_value=date(2026, 11, 29)):
-                    response = self.client.get(self.path, {'view': 'list'})
+                response = self.client.get(self.path, {'view': 'list'})
                 self.assertContains(
                     response,
                     '<time datetime="2026-11-29">29</time>'
@@ -140,8 +137,7 @@ class TournamentCalendarTests(TestCase):
                     self.assertContains(response, f'<time datetime="{iso_date}">{label}</time>')
 
     @override_settings(CURRENT_COUNTRY='UA')
-    @patch('federation.views.calendar.timezone.localdate', return_value=date(2026, 11, 29))
-    def test_calendar_displays_foreign_country_flags_from_fields_and_legacy_venues(self, _localdate):
+    def test_calendar_displays_foreign_country_flags_from_fields_and_legacy_venues(self):
         self.create_tournament('Legacy international event', date(2026, 11, 4), country='UA', category='away', place='Франція')
         self.create_tournament('Recorded foreign country', date(2026, 11, 7), country='PL', place='Kraków')
         self.create_tournament('Domestic event', date(2026, 11, 10), country='UA')
@@ -150,7 +146,7 @@ class TournamentCalendarTests(TestCase):
         listing = self.client.get(self.path, {'view': 'list'})
         self.assertContains(listing, 'class="flag-icon flag-icon-fr" aria-hidden="true"></span> France')
         self.assertContains(listing, 'class="flag-icon flag-icon-pl" aria-hidden="true"></span> Kraków, Poland')
-        calendar = listing.content.decode().split('<div class="calendar-page">', 1)[1]
+        calendar = listing.content.decode().split('<div class="calendar-page ', 1)[1]
         self.assertNotIn('class="flag-icon flag-icon-ua" aria-hidden="true"', calendar)
 
         month = self.client.get(self.path)

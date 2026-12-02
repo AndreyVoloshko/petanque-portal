@@ -14,7 +14,6 @@ from django.urls import reverse
 from django.utils.html import format_html, format_html_join
 from django.utils.translation import gettext as _
 from federation.helpers.general import get_model
-from federation.utils.tournament_locations import tournament_country_data, tournament_place_label
 from federation.utils.tournament_names import get_tournament_card_metadata, get_tournament_display_name
 import json
 from urllib.parse import urlparse
@@ -76,15 +75,6 @@ def country_flag(country):
     return '''
         &nbsp;<i data-toggle="tooltip" data-placement="top" title="" data-original-title="''' + str(country.name) + '''" class="flag-icon flag-icon-'''+country_code+'''"></i>
     '''
-
-
-@register.simple_tag
-def foreign_tournament_location(tournament):
-    country = tournament_country_data(tournament)
-    home_code = (settings.CURRENT_COUNTRY or '').upper()
-    if country['code'] and country['code'] != home_code and (home_code or tournament.category == 'away'):
-        return {**country, 'place': tournament_place_label(tournament, country)}
-    return None
 
 
 @register.filter(name='club_logo')

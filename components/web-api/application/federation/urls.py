@@ -16,8 +16,7 @@ from .views.arbiters import arbiters
 from .views.coaches import coaches
 from .views.records import records
 from .views.sport_titles import sport_titles
-from .views.tournaments import tournaments, tournament, tournament_teams_export
-from .views.calendar import tournaments_calendar
+from .views.tournaments import tournaments, tournament, tournaments_calendar, tournament_teams_export
 from .views.api import (
     clubs_list,
     departments_list,
