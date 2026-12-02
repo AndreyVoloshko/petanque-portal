@@ -1,34 +1,75 @@
 {% extends "common/page_base.html" %}
-{% load app_filters %}
 {% load i18n %}
-{% load crispy_forms_tags %}
 
 {% block content %}
+    {% trans "Profile" as profile_title %}
+    {% with authorization_active=authorization_profile_form.is_bound %}
+        <section class="portal-panel public-form-panel profile-form-panel" aria-labelledby="profile-heading">
+            {% include "common/forms/heading.html" with heading_id="profile-heading" title=profile_title icon="bi-person-circle" only %}
+            <ul class="nav nav-pills profile-form-tabs" id="profileTabs" role="tablist" aria-labelledby="profile-heading">
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link{% if not authorization_active %} active{% endif %}" id="profile-tab"
+                            data-bs-toggle="tab" data-bs-target="#profile" type="button" role="tab"
+                            aria-controls="profile" aria-selected="{{ authorization_active|yesno:'false,true' }}">
+                        {% trans "Profile" %}
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link{% if authorization_active %} active{% endif %}" id="auth-tab"
+                            data-bs-toggle="tab" data-bs-target="#authorization_form" type="button" role="tab"
+                            aria-controls="authorization_form" aria-selected="{{ authorization_active|yesno:'true,false' }}">
+                        {% trans "Authorization" %}
+                    </button>
+                </li>
+            </ul>
 
-<div class="container">
-  <!-- Nav tabs -->
-  <ul class="nav nav-tabs" id="profileTabs" role="tablist">
-      <li class="nav-item" role="presentation">
-          <button class="nav-link active" id="profile-tab" data-bs-toggle="tab" data-bs-target="#profile" type="button" role="tab" aria-controls="profile" aria-selected="true">
-              {% trans "Profile" %}
-          </button>
-      </li>
-      <li class="nav-item" role="presentation">
-          <button class="nav-link" id="auth-tab" data-bs-toggle="tab" data-bs-target="#authorization_form" type="button" role="tab" aria-controls="authorization_form" aria-selected="false">
-              {% trans "Authorization" %}
-          </button>
-      </li>
-  </ul>
-
-  <!-- Tab panes -->
-  <div class="tab-content profile mt-3">
-      <div class="tab-pane fade show active" id="profile" role="tabpanel" aria-labelledby="profile-tab">
-        {% crispy profile_form %}
-      </div>
-      <div class="tab-pane fade" id="authorization_form" role="tabpanel" aria-labelledby="auth-tab">
-        {% crispy authorization_profile_form %}
-      </div>
-  </div>
-</div>
-
+            <div class="tab-content">
+                <div class="tab-pane fade{% if not authorization_active %} show active{% endif %}" id="profile" role="tabpanel" aria-labelledby="profile-tab">
+                    <form class="public-form-stack" method="post" action="{% url 'profile' %}#profile" enctype="multipart/form-data" novalidate>
+                        {% csrf_token %}
+                        {% include "common/forms/errors.html" with form=profile_form only %}
+                        <div class="public-form-grid profile-edit-fields">
+                            <div>
+                                {% include "common/forms/field.html" with field=profile_form.avatar control_template="forms/profile/image_field.html" only %}
+                                {% include "forms/profile/insurance_status.html" with player=player only %}
+                            </div>
+                            <div class="public-form-grid">
+                                {% include "common/forms/field.html" with field=profile_form.surname only %}
+                                {% include "common/forms/field.html" with field=profile_form.name only %}
+                                {% include "common/forms/field.html" with field=profile_form.second_name only %}
+                                {% include "common/forms/field.html" with field=profile_form.birth_date control_template="common/forms/date_picker.html" only %}
+                                {% include "common/forms/field.html" with field=profile_form.country only %}
+                                {% include "common/forms/field.html" with field=profile_form.gender only %}
+                                {% include "common/forms/field.html" with field=profile_form.email only %}
+                                {% include "common/forms/field.html" with field=profile_form.current_club only %}
+                                {% include "common/forms/field.html" with field=profile_form.facebook only %}
+                                {% include "common/forms/field.html" with field=profile_form.instagram only %}
+                                {% include "common/forms/field.html" with field=profile_form.twitter only %}
+                                {% include "common/forms/field.html" with field=profile_form.website only %}
+                            </div>
+                        </div>
+                        <div class="public-form-actions">
+                            <button type="submit" class="btn btn-primary">{% trans "Save" %}</button>
+                        </div>
+                    </form>
+                </div>
+                <div class="tab-pane fade{% if authorization_active %} show active{% endif %}" id="authorization_form" role="tabpanel" aria-labelledby="auth-tab">
+                    <form class="public-form-stack public-form-panel-narrow" method="post" action="{% url 'profile' %}#authorization_form" novalidate>
+                        {% csrf_token %}
+                        {% include "common/forms/errors.html" with form=authorization_profile_form only %}
+                        <div class="public-form-field">
+                            <label class="form-label fw-semibold" for="profile-username">{% trans "Username" %}</label>
+                            <input class="form-control" id="profile-username" type="text" value="{{ user.username }}" readonly>
+                        </div>
+                        {% for field in authorization_profile_form.visible_fields %}
+                            {% include "common/forms/field.html" with field=field only %}
+                        {% endfor %}
+                        <div class="public-form-actions">
+                            <button type="submit" class="btn btn-primary">{% trans "Save" %}</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </section>
+    {% endwith %}
 {% endblock %}

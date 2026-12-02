@@ -31,12 +31,15 @@
         <!-- Bootstrap JS -->
         <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/js/bootstrap.bundle.min.js" integrity="sha384-WyOxWvTyr1QaMPfiPJSv76iReVthorl5uWlFtZPyK0IEB0hGzo9y5Bp9mYanr8Bu" crossorigin="anonymous"></script>
 
-        {% if not portal_ui.directory and not portal_ui.documents %}
+        {% if portal_ui.player_registration or portal_ui.team_registration and is_registration_opened %}
+            <script defer src="{% static 'player-lookup.js' %}?v={{ static_asset_versions.player_lookup }}"></script>
+        {% endif %}
+        {% if not portal_ui.directory and not portal_ui.documents and not portal_ui.public_forms %}
             <script src="https://cdn.jsdelivr.net/npm/jquery@3.6.0/dist/jquery.min.js"></script>
         {% endif %}
 
         {% vite_stylesheet "src/shell.css" %}
-        {% if not ratings_pilot and not portal_ui.documents %}
+        {% if portal_ui.team_registration or not ratings_pilot and not portal_ui.documents and not portal_ui.public_forms %}
             {% vite_stylesheet "src/tournament-badges.css" %}
         {% endif %}
         {% if ratings_pilot or portal_ui.athlete_card %}
@@ -70,13 +73,15 @@
             {% vite_stylesheet "src/club-profile.css" %}
         {% elif portal_ui.player_profile %}
             {% vite_stylesheet "src/player-profile.css" %}
-        {% else %}
+        {% elif portal_ui.public_forms %}
             {% if portal_ui.team_registration %}
                 {% vite_stylesheet "src/tournament-detail.css" %}
             {% endif %}
+            {% vite_stylesheet "src/public-forms.css" %}
+        {% else %}
             <link rel="stylesheet" href="{% static 'style-v2.css' %}?v={{ static_asset_versions.style_v2 }}" />
         {% endif %}
-        {% if tournaments_pilot or ratings_pilot %}
+        {% if tournaments_pilot or ratings_pilot or portal_ui.public_forms %}
             <noscript><style>#gdpr_warning { position: static; transform: none; margin: 4.5rem auto 0; }</style></noscript>
         {% endif %}
 
@@ -87,9 +92,17 @@
             <script defer src="{% static 'home-carousel.js' %}?v={{ static_asset_versions.home_carousel }}"></script>
         {% endif %}
         <script defer src="{% static 'header.js' %}?v={{ static_asset_versions.header }}"></script>
+        {% if portal_ui.player_registration or portal_ui.account_profile %}
+            <script defer src="{% static 'form-date-picker.js' %}?v={{ static_asset_versions.form_date_picker }}"></script>
+        {% endif %}
         {% if portal_ui.documents %}
             <script defer src="{% static 'documents.js' %}?v={{ static_asset_versions.documents }}"></script>
-        {% elif not portal_ui.directory %}
+        {% elif portal_ui.player_registration %}
+            {% if autocaptcha_public_key %}
+                <script defer src="https://www.google.com/recaptcha/api.js?render={{ autocaptcha_public_key|urlencode }}"></script>
+            {% endif %}
+            <script defer src="{% static 'player-registration.js' %}?v={{ static_asset_versions.player_registration }}"></script>
+        {% elif not portal_ui.directory and not portal_ui.public_forms %}
             <script src="{% static 'portal-ui.js' %}?v={{ static_asset_versions.portal_ui }}"></script>
         {% endif %}
     </head>

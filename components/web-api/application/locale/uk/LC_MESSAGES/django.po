@@ -3796,3 +3796,39 @@ msgstr "Зворотний зв’язок"
 
 msgid "Back to top"
 msgstr "До початку сторінки"
+
+msgid "Username or email"
+msgstr "Ім’я користувача або електронна пошта"
+
+msgid "Invalid username or password."
+msgstr "Неправильне ім’я користувача або пароль."
+
+msgid "Check the highlighted fields."
+msgstr "Перевірте виділені поля."
+
+msgid "Use DD.MM.YYYY."
+msgstr "Введіть дату у форматі ДД.ММ.РРРР."
+
+msgid "Select country"
+msgstr "Оберіть країну"
+
+msgid "EU countries"
+msgstr "Країни ЄС"
+
+msgid "Other countries"
+msgstr "Інші країни"
+
+msgid "Participant registration"
+msgstr "Реєстрація учасника"
+
+msgid "Register participant"
+msgstr "Зареєструвати учасника"
+
+msgid "Breadcrumb"
+msgstr "Навігаційний шлях"
+
+msgid "Enter at least two characters to search."
+msgstr "Введіть щонайменше два символи для пошуку."
+
+msgid "Enable JavaScript to search for athletes."
+msgstr "Увімкніть JavaScript, щоб шукати гравців."

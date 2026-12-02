@@ -3681,3 +3681,39 @@ msgstr "Federation news"
 
 msgid "Feedback"
 msgstr "Feedback"
+
+msgid "Username or email"
+msgstr "Username or email"
+
+msgid "Invalid username or password."
+msgstr "Invalid username or password."
+
+msgid "Check the highlighted fields."
+msgstr "Check the highlighted fields."
+
+msgid "Use DD.MM.YYYY."
+msgstr "Use DD.MM.YYYY."
+
+msgid "Select country"
+msgstr "Select country"
+
+msgid "EU countries"
+msgstr "EU countries"
+
+msgid "Other countries"
+msgstr "Other countries"
+
+msgid "Participant registration"
+msgstr "Participant registration"
+
+msgid "Register participant"
+msgstr "Register participant"
+
+msgid "Breadcrumb"
+msgstr "Breadcrumb"
+
+msgid "Enter at least two characters to search."
+msgstr "Enter at least two characters to search."
+
+msgid "Enable JavaScript to search for athletes."
+msgstr "Enable JavaScript to search for athletes."

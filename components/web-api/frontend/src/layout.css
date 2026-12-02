@@ -96,3 +96,39 @@ a:focus {
   min-width: 0;
   padding: var(--panel-padding, var(--space-6));
 }
+
+.alert.portal-success-message {
+  display: grid;
+  grid-template-columns: 1.25rem minmax(0, 1fr) 2.75rem;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-1) var(--space-2) var(--space-1) var(--space-4);
+  border-color: var(--portal-green-300);
+  border-radius: var(--radius-card);
+  background: #eaf7ef;
+  color: #146c45;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.portal-success-message > .bi {
+  font-size: var(--text-base);
+}
+
+.portal-success-message.alert-dismissible .btn-close {
+  position: static;
+  box-sizing: border-box;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  border-radius: var(--list-radius);
+  background-size: .75rem;
+}
+
+.portal-success-message .btn-close:focus-visible {
+  outline: 2px solid var(--list-success);
+  outline-offset: -2px;
+  box-shadow: none;
+}

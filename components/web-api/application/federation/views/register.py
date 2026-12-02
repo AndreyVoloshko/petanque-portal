@@ -3,7 +3,7 @@ import re
 from django.shortcuts import render, redirect
 from django.shortcuts import get_object_or_404
 from django.db import transaction
-from federation.models.tournament import Tournament, ArbiterTournamentMembership, TeamTournamentMembership
+from federation.models.tournament import Tournament
 from federation.forms.registration_team_form import RegistrationTeamForm
 from federation.forms.registration_player_form import RegistrationPlayerForm
 from federation.models.team import Team
@@ -44,24 +44,15 @@ def register_team(request, tournament_id):
 
     team_registration_form = RegistrationTeamForm(tournament=tournament)
 
-    if request.method == "POST":
+    if request.method == "POST" and is_registration_opened:
         team_registration_form = RegistrationTeamForm(request.POST, tournament=tournament)
-        if not is_registration_opened:
-            messages.error(
-                request,
-                _('Registration for this competition is closed.'),
-                extra_tags='danger',
-            )
-        elif team_registration_form.is_valid():
+        if team_registration_form.is_valid():
             player_ids = list(reversed(team_registration_form.verified_player_ids))
             team = Team.get_or_create_for_players(player_ids=player_ids)
             tournament.add_team(team, coach_id=team_registration_form.verified_coach_id)
             tournament.recalculate_power_on_registration()
             messages.success(request, _('Team registered.'), extra_tags='success')
             return redirect('tournament', id=tournament.pk)
-        else:
-            for error_message in team_registration_form.errors:
-                messages.error(request, team_registration_form.errors[error_message], extra_tags='danger')
 
     return render(request, 'register/team.html', {
         'tournament': tournament,
@@ -120,9 +111,6 @@ def register_player(request):
                 return redirect('player', id=player.pk)
             except Exception as e:
                 messages.error(request, str(e), extra_tags='danger')
-        else:
-            for error_message in player_registration_form.errors:
-                messages.error(request, player_registration_form.errors[error_message], extra_tags='danger')
 
     return render(request, 'register/player.html', {
         'player_registration_form': player_registration_form,

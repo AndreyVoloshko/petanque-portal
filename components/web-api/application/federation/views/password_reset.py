@@ -1,6 +1,6 @@
 from django.contrib.auth import get_user_model
-from django.contrib.auth.forms import PasswordResetForm, SetPasswordForm
-from django.contrib.auth.views import PasswordResetConfirmView, PasswordResetView
+from django.contrib.auth.forms import PasswordResetForm
+from django.contrib.auth.views import PasswordResetView
 from django.utils.translation import gettext_lazy as _
 
 from federation.models.email_confirmation import EmailConfirmation
@@ -10,7 +10,6 @@ class ConfirmedPasswordResetForm(PasswordResetForm):
     def __init__(self, *args, **kwargs):
         super(ConfirmedPasswordResetForm, self).__init__(*args, **kwargs)
         self.fields['email'].widget.attrs.update({
-            'class': 'form-control',
             'autocomplete': 'email',
             'placeholder': _('your.email@example.com'),
         })
@@ -39,25 +38,8 @@ class CustomPasswordResetView(PasswordResetView):
     def form_valid(self, form):
         email = form.cleaned_data['email']
         if not list(form.get_users(email)):
-            return self.render_to_response(self.get_context_data(
-                form=form,
-                email_not_found=True,
+            form.add_error('email', _(
+                'This email was not found in the system. You may not have added an email to your profile yet.'
             ))
+            return self.form_invalid(form)
         return super(CustomPasswordResetView, self).form_valid(form)
-
-
-class StyledSetPasswordForm(SetPasswordForm):
-    def __init__(self, *args, **kwargs):
-        super(StyledSetPasswordForm, self).__init__(*args, **kwargs)
-        self.fields['new_password1'].widget.attrs.update({
-            'class': 'form-control',
-            'autocomplete': 'new-password',
-        })
-        self.fields['new_password2'].widget.attrs.update({
-            'class': 'form-control',
-            'autocomplete': 'new-password',
-        })
-
-
-class CustomPasswordResetConfirmView(PasswordResetConfirmView):
-    form_class = StyledSetPasswordForm

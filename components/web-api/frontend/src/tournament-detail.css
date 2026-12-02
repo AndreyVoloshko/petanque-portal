@@ -1,12 +1,17 @@
+.tournament-detail-page,
+.portal-page-content-wide > .portal-success-message {
+  width: 100%;
+  max-width: 1500px;
+  margin-inline: auto;
+}
+
 .tournament-detail-page {
   color: var(--rating-name-text);
   display: grid;
   gap: var(--space-6);
-  margin: 0 auto;
-  max-width: 1500px;
+  margin-block: 0;
   min-width: 0;
   padding-bottom: var(--space-8);
-  width: 100%;
 }
 
 .tournament-detail-breadcrumbs {

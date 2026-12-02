@@ -8,13 +8,14 @@ from decimal import Decimal
 from io import BytesIO
 from types import SimpleNamespace
 from unittest.mock import Mock, patch
-from urllib.parse import parse_qs
+from urllib.parse import parse_qs, urlsplit
 
 from django import forms as django_forms
 from django.conf import settings
 from django.contrib import admin
 from django.contrib.auth.models import Permission, User
 from django.contrib.admin.sites import AdminSite
+from django.core import mail
 from django.core.exceptions import ValidationError
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.db import IntegrityError, transaction
@@ -812,13 +813,20 @@ class PlayerRatingWindowTests(TestCase):
 
 class PlayerProfileFormTests(TestCase):
     def test_profile_form_layout_renders_every_bound_field(self):
-        form = PlayerForm()
-        layout_fields = {
-            pointer.name
-            for pointer in form.helper.layout.get_field_names()
-        }
+        user = self.create_player_with_insurance('layout-profile-player')
+        self.client.force_login(user)
+        self.client.cookies['django_language'] = 'en'
 
-        self.assertEqual(set(form.fields), layout_fields)
+        response = self.client.get('/profile/')
+        profile_form = response.context['profile_form']
+        registration = self.client.get('/register/player/').context['player_registration_form']
+
+        self.assertContains(response, 'public-form-panel')
+        self.assertContains(response, 'form-date-picker.js')
+        self.assertNotContains(response, 'style-v2.css')
+        for field in profile_form:
+            self.assertContains(response, f'name="{field.html_name}"', count=1)
+        self.assertEqual(profile_form.fields['country'].choices, registration.fields['country'].choices)
 
     def create_player_with_insurance(self, username, insurance_expiration_date=None):
         user = User.objects.create_user(username=username, password='Pass1234!')
@@ -2303,6 +2311,68 @@ class OptionalRegistrationEmailTests(TestCase):
         self.assertTrue(_needs_email_prompt(user))
 
 
+class PublicAccountFormTests(TestCase):
+    def test_login_preserves_identifier_and_next_after_a_failed_submission(self):
+        User.objects.create_user(username='forms-login', email='login@example.com', password='Passphrase-2026')
+        response = self.client.post('/login/', {
+            'username': 'login@example.com', 'password': 'incorrect', 'next': '/documents/',
+        })
+
+        self.assertTrue(response.context['form'].non_field_errors())
+        self.assertContains(response, 'value="login@example.com"')
+        self.assertContains(response, 'name="next" value="/documents/"')
+        self.assertNotContains(response, 'incorrect')
+        self.assertNotContains(response, 'style-v2.css')
+        self.assertNotContains(response, 'jquery')
+
+        response = self.client.post('/login/', {
+            'username': 'login@example.com', 'password': 'Passphrase-2026', 'next': '/documents/',
+        })
+        self.assertRedirects(response, '/documents/', fetch_redirect_response=False)
+
+    def test_confirmation_prompt_keeps_field_error_and_confirmation_link_works(self):
+        user = User.objects.create_user(username='forms-confirm')
+        User.objects.create_user(username='existing-email', email='taken@example.com')
+        prompt = '/email/prompt/'
+        self.assertRedirects(self.client.get(prompt), '/login/?next=/email/prompt/', fetch_redirect_response=False)
+        self.client.force_login(user)
+
+        invalid = self.client.post(prompt, {'email': 'taken@example.com'})
+        self.assertContains(invalid, 'value="taken@example.com"')
+        self.assertContains(invalid, 'aria-describedby="id_email_error"')
+
+        sent = self.client.post(prompt, {'email': 'new@example.com', 'next': '/documents/'})
+        self.assertRedirects(sent, '/email/prompt/?sent=1&next=%2Fdocuments%2F')
+        confirmation = EmailConfirmation.objects.get(user=user)
+        confirmation_url = f'/email/confirm/{confirmation.token}/'
+        self.assertIn(confirmation_url, mail.outbox[0].body)
+        self.assertContains(self.client.get(confirmation_url), 'new@example.com')
+        user.refresh_from_db()
+        self.assertEqual(user.email, 'new@example.com')
+        self.assertContains(self.client.get(confirmation_url), '/email/prompt/')
+
+    def test_password_reset_rejects_unknown_email_and_follows_email_link(self):
+        user = User.objects.create_user(username='forms-reset', email='reset@example.com', password='Passphrase-2026')
+        route = '/password-reset/'
+        invalid = self.client.post(route, {'email': 'missing@example.com'})
+        self.assertContains(invalid, 'value="missing@example.com"')
+        self.assertContains(invalid, 'aria-describedby="id_email_error"')
+
+        self.assertRedirects(self.client.post(route, {'email': user.email}), '/password-reset/done/')
+        link = re.search(r'href="([^"]+/password-reset/[^"]+)"', mail.outbox[0].body).group(1)
+        reset = self.client.get(urlsplit(link).path)
+        self.assertTrue(reset.url.endswith('/set-password/'))
+        invalid = self.client.post(reset.url, {'new_password1': 'NewPassphrase-2026', 'new_password2': 'mismatch'})
+        self.assertContains(invalid, 'aria-describedby="id_new_password2_helptext id_new_password2_error"')
+        self.assertNotContains(invalid, 'value="NewPassphrase-2026"')
+
+        self.assertRedirects(self.client.post(reset.url, {
+            'new_password1': 'NewPassphrase-2026', 'new_password2': 'NewPassphrase-2026',
+        }), '/password-reset/complete/')
+        user.refresh_from_db()
+        self.assertTrue(user.check_password('NewPassphrase-2026'))
+
+
 @override_settings(DEBUG=True, RECAPTCHA_PUBLIC_KEY=None, RECAPTCHA_PRIVATE_KEY=None)
 class PlayerRegistrationRedesignTests(TestCase):
     def registration_data(self, **overrides):
@@ -2323,7 +2393,11 @@ class PlayerRegistrationRedesignTests(TestCase):
         response = self.client.get('/register/player/')
 
         self.assertEqual(response.status_code, 200)
-        self.assertContains(response, 'registration-redesign')
+        self.assertContains(response, 'public-form-panel')
+        self.assertContains(response, 'player-registration.js')
+        self.assertContains(response, 'player-lookup.js')
+        self.assertNotContains(response, 'style-v2.css')
+        self.assertNotContains(response, 'jquery')
         self.assertContains(response, 'id="player-existence-search"')
         self.assertContains(response, 'data-search-url="/api/players_list/list/"')
         self.assertContains(response, 'data-date-picker')
@@ -2336,6 +2410,14 @@ class PlayerRegistrationRedesignTests(TestCase):
         self.assertContains(response, 'id="id_password_confirm"')
         self.assertNotContains(response, 'type="date"')
         self.assertNotContains(response, '$(".dateinput").datepicker')
+
+    def test_invalid_birth_date_is_preserved_with_its_accessible_error(self):
+        response = self.client.post('/register/player/', self.registration_data(birth_date='31.02.1990'))
+
+        self.assertContains(response, 'value="31.02.1990"')
+        self.assertContains(response, 'href="#id_birth_date"')
+        self.assertContains(response, 'aria-describedby="id_birth_date_helptext id_birth_date_error"')
+        self.assertContains(response, 'aria-invalid="true"')
 
     def test_registration_form_accepts_redesigned_required_fields_without_password(self):
         form = RegistrationPlayerForm(data=self.registration_data())
@@ -2420,21 +2502,32 @@ class TeamRegistrationRedesignTests(TestCase):
         )
 
         response = self.client.get(f'/register/team/{tournament.pk}')
-        content = response.content.decode()
-
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, 'tournament-detail-breadcrumbs')
         self.assertContains(response, 'tournament-detail-title')
         self.assertContains(response, 'registration-team-form')
-        self.assertContains(response, 'dropdownParent: $field.closest(')
+        self.assertNotContains(response, 'jquery')
+        self.assertNotContains(response, 'select2.min')
+        self.assertContains(response, 'data-roster-picker')
+        self.assertContains(response, 'player-lookup.js')
+        self.assertContains(response, 'id="player-existence-search" type="search"')
         self.assertContains(response, 'tournament-registration-add-player-link')
         self.assertContains(response, '1 гравець')
         self.assertContains(response, 'Польща')
         self.assertContains(response, 'name="players[1]"')
         self.assertNotContains(response, 'tournament-detail-export')
-        self.assertRegex(content, r'style-v2\.css\?v=[0-9a-f]{12}')
-        self.assertRegex(content, r'portal-ui\.js\?v=[0-9a-f]{12}')
-        self.assertNotIn('20260609-review-hardcode-cleanup-v1', content)
+        self.assertNotContains(response, 'style-v2.css')
+        self.assertNotContains(response, 'portal-ui.js')
+
+        tournament.date_registration_stop = timezone.now() - timedelta(minutes=1)
+        tournament.save(update_fields=['date_registration_stop'])
+        closed = self.client.get(f'/register/team/{tournament.pk}')
+        self.assertNotContains(closed, 'registration-team-form')
+        self.assertNotContains(closed, 'jquery')
+        self.assertNotContains(closed, 'select2.min')
+        self.assertNotContains(closed, 'data-roster-picker')
+        self.assertNotContains(closed, 'player-lookup.js')
+        self.assertNotContains(closed, 'id="player-existence-search"')
 
     def test_team_registration_fields_render_capitan_first(self):
         start_date = (timezone.now() + timedelta(days=30)).date()
@@ -2685,7 +2778,8 @@ class TeamRegistrationCoachPersistenceTests(TestCase):
 
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, 'name="coach"')
-        self.assertContains(response, "Пошук тренера за ім&#x27;ям або прізвищем")
+        self.assertContains(response, 'id="id_coach_search" type="text" role="combobox"')
+        self.assertContains(response, "placeholder=\"Ім'я або прізвище\"")
 
 
 @override_settings(

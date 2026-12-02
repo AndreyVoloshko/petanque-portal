@@ -22,8 +22,9 @@
             {% endif %}
             {% if tournament.requires_insurance %}
                 {% trans "Insurance required" as insurance_required_text %}
-                <span class="portal-badge tournament-detail-chip-insurance" data-bs-toggle="tooltip" data-bs-placement="top" title="{{ insurance_required_text }}" aria-label="{{ insurance_required_text }}">
+                <span class="portal-badge tournament-detail-chip-insurance"{% if not hide_action_panel %} data-bs-toggle="tooltip" data-bs-placement="top" title="{{ insurance_required_text }}" aria-label="{{ insurance_required_text }}"{% endif %}>
                     <i class="bi bi-shield-check" aria-hidden="true"></i>
+                    {% if hide_action_panel %}{{ insurance_required_text }}{% endif %}
                 </span>
             {% endif %}
         </div>

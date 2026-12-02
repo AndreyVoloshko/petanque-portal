@@ -1,44 +1,28 @@
-{% extends "common/page_base.html" %}
+{% extends "common/forms/panel.html" %}
 {% load i18n %}
 
-{% block content %}
-<div class="row justify-content-center">
-    <div class="col-lg-7 col-md-9">
-        <section class="p-4 rounded shadow">
-            <h5 class="pb-2 border-bottom fw-bold">{% trans "Email confirmation" %}</h5>
+{% block form_title %}{% trans "Email confirmation" %}{% endblock %}
 
-            {% if sent %}
-            <div class="alert alert-success">
-                {% trans "Email sent. Check your inbox and follow the link to confirm your email." %}
-            </div>
-            {% elif pending_confirmation and not pending_confirmation.confirmed %}
-            <div class="alert alert-info">
-                {% blocktrans with email=pending_confirmation.email %}Confirmation for {{ email }} is still pending. You can send the email again.{% endblocktrans %}
-            </div>
-            {% endif %}
+{% block form_content %}
+    {% if sent %}
+        <div class="alert alert-success mb-0" role="status">
+            {% trans "Email sent. Check your inbox and follow the link to confirm your email." %}
+        </div>
+    {% elif pending_confirmation and not pending_confirmation.confirmed %}
+        <div class="alert alert-info mb-0" role="status">
+            {% blocktrans with email=pending_confirmation.email %}Confirmation for {{ email }} is still pending. You can send the email again.{% endblocktrans %}
+        </div>
+    {% endif %}
+    <p class="mb-0">{% trans "Please provide your email for password recovery and notifications." %}</p>
 
-            <p>
-                {% trans "Please provide your email for password recovery and notifications." %}
-            </p>
-
-            <form method="post" novalidate>
-                {% csrf_token %}
-                <input type="hidden" name="next" value="{{ next_url }}">
-
-                <div class="mb-3">
-                    <label for="{{ form.email.id_for_label }}" class="form-label">{{ form.email.label }}</label>
-                    {{ form.email }}
-                    {% for error in form.email.errors %}
-                    <div class="text-danger small mt-1">{{ error }}</div>
-                    {% endfor %}
-                </div>
-
-                <div class="d-flex gap-2">
-                    <button type="submit" class="btn btn-primary">{% trans "Send confirmation" %}</button>
-                    <a class="btn btn-outline-secondary" href="{{ skip_url }}">{% trans "Skip" %}</a>
-                </div>
-            </form>
-        </section>
-    </div>
-</div>
+    <form class="public-form-stack" method="post" novalidate>
+        {% csrf_token %}
+        <input type="hidden" name="next" value="{{ next_url }}">
+        {% include "common/forms/errors.html" with form=form only %}
+        {% include "common/forms/field.html" with field=form.email only %}
+        <div class="public-form-actions">
+            <button type="submit" class="btn btn-primary">{% trans "Send confirmation" %}</button>
+            <a class="btn btn-outline-primary" href="{{ skip_url }}">{% trans "Skip" %}</a>
+        </div>
+    </form>
 {% endblock %}

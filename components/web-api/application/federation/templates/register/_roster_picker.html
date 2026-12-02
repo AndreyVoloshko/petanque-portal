@@ -1,0 +1,22 @@
+{% load i18n public_forms %}
+{% form_widget field %}
+<div class="roster-picker" data-roster-picker hidden>
+    <div class="public-form-search">
+        <i class="bi bi-search" aria-hidden="true"></i>
+        <input class="form-control{% if field.errors %} is-invalid{% endif %}"
+               id="{{ field.auto_id }}_search" type="text" role="combobox" autocomplete="off"
+               inputmode="search" enterkeyhint="search" spellcheck="false"
+               placeholder="{% trans 'First or last name' %}"
+               aria-autocomplete="list" aria-expanded="false" aria-controls="{{ field.auto_id }}_options"
+               {% if field.field.required %}aria-required="true"{% endif %}
+               {% if field.errors %}aria-invalid="true"{% endif %}>
+        <button type="button" class="btn roster-picker-clear" aria-label="{% trans 'Clear' %}" hidden>
+            <i class="bi bi-x-lg" aria-hidden="true"></i>
+        </button>
+    </div>
+    <div class="roster-picker-panel" hidden>
+        <p class="roster-picker-status" role="status"></p>
+        <ul class="roster-picker-options" id="{{ field.auto_id }}_options" role="listbox"
+            aria-labelledby="{{ field.auto_id }}_label"></ul>
+    </div>
+</div>

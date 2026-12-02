@@ -6,6 +6,10 @@ from django.contrib.staticfiles import finders
 
 
 DIRECTORY_ROUTES = {'departments', 'arbiters', 'coaches', 'national_teams', 'sport_titles'}
+PUBLIC_FORM_ROUTES = {
+    'login', 'profile', 'register_player', 'register_team', 'email_prompt', 'email_confirm',
+    'password_reset', 'password_reset_done', 'password_reset_confirm', 'password_reset_complete',
+}
 
 
 @lru_cache(maxsize=None)
@@ -22,11 +26,14 @@ def settings_context(request):
     route = request.resolver_match.url_name if request.resolver_match else ''
     return {
         "portal_ui": {
+            "account_profile": route == "profile",
             "club_directory": route == "clubs",
             "club_profile": route == "club",
             "player_profile": route == "player",
             "tournament_detail": route == "tournament",
             "team_registration": route == "register_team",
+            "player_registration": route == "register_player",
+            "public_forms": route in PUBLIC_FORM_ROUTES,
             "home_page": route == "main_page",
             "directory": route in DIRECTORY_ROUTES,
             "documents": route == "documents",
@@ -38,10 +45,13 @@ def settings_context(request):
         "static_asset_versions": {
             "directory_tabs": _static_asset_version("directory-tabs.js"),
             "documents": _static_asset_version("documents.js"),
+            "form_date_picker": _static_asset_version("form-date-picker.js"),
             "header": _static_asset_version("header.js"),
             "home_carousel": _static_asset_version("home-carousel.js"),
             "list_navigation": _static_asset_version("list-navigation.js"),
             "portal_ui": _static_asset_version('portal-ui.js'),
+            "player_lookup": _static_asset_version("player-lookup.js"),
+            "player_registration": _static_asset_version("player-registration.js"),
             "style_v2": _static_asset_version('style-v2.css'),
         },
     }

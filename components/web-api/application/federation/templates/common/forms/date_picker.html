@@ -1,0 +1,26 @@
+{% load i18n public_forms %}
+{% get_current_language as language %}
+<div class="birth-date-picker" data-date-picker data-language="{{ language }}">
+    <div class="input-group">
+        {% form_widget field %}
+        <button type="button" class="btn btn-outline-primary" aria-label="{% trans 'Open calendar' %}"
+                aria-controls="birth-date-calendar" aria-expanded="false" data-date-picker-toggle hidden>
+            <i class="bi bi-calendar" aria-hidden="true"></i>
+        </button>
+    </div>
+    <div id="birth-date-calendar" class="portal-panel birth-date-calendar" data-date-picker-panel hidden>
+        <div class="birth-date-controls">
+            <button class="btn btn-outline-primary" type="button" data-date-prev-month aria-label="{% trans 'Previous month' %}">
+                <i class="bi bi-chevron-left" aria-hidden="true"></i>
+            </button>
+            <select class="form-select" data-date-month aria-label="{% trans 'Month' %}"></select>
+            <input class="form-control" data-date-year aria-label="{% trans 'Year' %}" type="number" inputmode="numeric">
+            <button class="btn btn-outline-primary" type="button" data-date-next-month aria-label="{% trans 'Next month' %}">
+                <i class="bi bi-chevron-right" aria-hidden="true"></i>
+            </button>
+        </div>
+        <div class="birth-date-grid text-body-secondary" data-date-weekdays aria-hidden="true"></div>
+        <div class="birth-date-grid" data-date-grid></div>
+        <button class="btn btn-outline-primary btn-sm" type="button" data-date-clear>{% trans "Clear" %}</button>
+    </div>
+</div>
