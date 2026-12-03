@@ -3832,3 +3832,16 @@ msgstr "Введіть щонайменше два символи для пош�
 
 msgid "Enable JavaScript to search for athletes."
 msgstr "Увімкніть JavaScript, щоб шукати гравців."
+
+msgid "Calendar view"
+msgstr "Вигляд календаря"
+
+#, python-format
+msgid "View competitions on %(date)s"
+msgstr "Переглянути змагання за %(date)s"
+
+msgid "No competitions this month."
+msgstr "Цього місяця змагань немає."
+
+msgid "Competitions this month"
+msgstr "Змагання цього місяця"

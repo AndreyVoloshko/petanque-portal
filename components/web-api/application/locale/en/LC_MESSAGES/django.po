@@ -3717,3 +3717,16 @@ msgstr "Enter at least two characters to search."
 
 msgid "Enable JavaScript to search for athletes."
 msgstr "Enable JavaScript to search for athletes."
+
+msgid "Calendar view"
+msgstr "Calendar view"
+
+#, python-format
+msgid "View competitions on %(date)s"
+msgstr "View competitions on %(date)s"
+
+msgid "No competitions this month."
+msgstr "No competitions this month."
+
+msgid "Competitions this month"
+msgstr "Competitions this month"

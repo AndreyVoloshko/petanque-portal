@@ -27,6 +27,7 @@ def settings_context(request):
     return {
         "portal_ui": {
             "account_profile": route == "profile",
+            "calendar": route == "tournaments_calendar",
             "club_directory": route == "clubs",
             "club_profile": route == "club",
             "player_profile": route == "player",

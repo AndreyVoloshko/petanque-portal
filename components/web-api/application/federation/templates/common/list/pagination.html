@@ -22,5 +22,7 @@
             </ul>
         </nav>
     {% endif %}
-    {% include "common/list/page_size.html" with action=pagination_path|add:anchor %}
+    {% if page_size_options %}
+        {% include "common/list/page_size.html" with action=pagination_path|add:anchor %}
+    {% endif %}
 </div>
