@@ -3483,7 +3483,7 @@ class TournamentListingPageTests(TestCase):
         self.assertNotContains(response, 'Another Cup')
         self.assertContains(response, 'Жінки')
         self.assertContains(response, 'KPC')
-        self.assertContains(response, 'flag-icon-ua')
+        self.assertContains(response, 'pilot-country-flag flag-icon flag-icon-ua')
         self.assertContains(response, '12 команд')
         self.assertContains(response, 'Взяти участь')
 
@@ -3511,7 +3511,7 @@ class TournamentListingPageTests(TestCase):
         self.assertContains(response, 'Іспанія')
         self.assertContains(response, 'flag-icon-es')
         self.assertNotContains(response, 'Іспанія, Україна')
-        self.assertNotContains(response, 'flag-icon-ua')
+        self.assertNotContains(response, 'pilot-country-flag flag-icon flag-icon-ua')
         self.assertContains(response, 'Словаччина')
         self.assertContains(response, 'flag-icon-sk')
         self.assertNotContains(response, 'Словаччнина, Словаччина')
