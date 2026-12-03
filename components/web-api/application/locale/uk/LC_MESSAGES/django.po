@@ -1588,6 +1588,14 @@ msgstr "Пошук"
 msgid "Language"
 msgstr "Мова"
 
+#: federation/templates/common/menu.html:92
+msgid "Switch to Ukrainian"
+msgstr "Перемкнути на українську"
+
+#: federation/templates/common/menu.html:96
+msgid "Switch to English"
+msgstr "Перемкнути на англійську"
+
 #: federation/templates/common/menu.html:138
 msgid "Light theme"
 msgstr "Світла тема"

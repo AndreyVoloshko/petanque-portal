@@ -225,7 +225,6 @@ Important static files:
 
 - `portal-ui.js`: native tooltip, row navigation, and tournament notes controls.
 - `components/web-api/frontend/src/bootstrap-theme.scss`: Bootstrap theme source. Vite builds the fingerprinted stylesheet.
-- `calendar_full_calendar*.js/css`, `calendar_moment.min.js`: calendar UI.
 - images/icons such as `default.png`, `404.jpg`, `countries.png`, `favicon.ico`.
 
 ## Admin Area
