@@ -99,9 +99,25 @@ class TournamentCalendarTests(TestCase):
             with self.subTest(view=view):
                 response = self.client.get(self.path, {'view': view})
                 self.assertContains(response, '/static/vite/assets/calendar-')
-                for asset in ('style-v2.css', 'portal-ui.js', 'jquery', 'fullcalendar'):
+                for asset in ('style-v2.css', 'portal-ui.js', 'jquery', 'fullcalendar', 'calendar_full_calendar', 'calendar_moment'):
                     self.assertNotContains(response, asset)
                 self.assertEqual('/static/vite/assets/list-ui-' in response.content.decode(), view == 'list')
+
+    def test_language_switcher_displays_active_locale_and_preserves_calendar_view(self):
+        self.client.cookies[settings.LANGUAGE_COOKIE_NAME] = 'uk'
+        calendar_url = f'{self.path}?view=list&month=2026-11'
+        response = self.client.get(calendar_url)
+
+        self.assertContains(response, 'aria-label="UA — Перемкнути на англійську"')
+        self.assertContains(response, 'class="flag-icon flag-icon-ua" aria-hidden="true"></span> UA')
+        self.assertContains(response, 'name="language" type="hidden" value="en"')
+
+        response = self.client.post(reverse('set_language'), {'language': 'en', 'next': calendar_url}, follow=True)
+
+        self.assertEqual(response.redirect_chain, [(calendar_url, 302)])
+        self.assertContains(response, 'aria-label="EN — Switch to Ukrainian"')
+        self.assertContains(response, 'class="flag-icon flag-icon-gb" aria-hidden="true"></span> EN')
+        self.assertContains(response, 'name="language" type="hidden" value="uk"')
 
     def test_calendar_list_formats_date_ranges_in_both_languages(self):
         self.create_tournament('Same month', date(2026, 11, 29), date(2026, 11, 30))
