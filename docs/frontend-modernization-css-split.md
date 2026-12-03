@@ -475,6 +475,8 @@ All rows include the same shared Bootstrap theme, shell, flag icon and Bootstrap
 | Month `/calendar/` | `calendar.css` | — |
 | List `/calendar/?view=list` | `calendar.css`, `list-ui.css` | — |
 
+The unused local FullCalendar 3.8.0 scripts and stylesheets and Moment.js 2.20.0 bundle were also deleted. These five vendored files accounted for 460,901 B in the repository. They had no callers when the calendar used FullCalendar 6.1.15 from the CDN, so their deletion adds no browser transfer savings.
+
 ### First-party gzip estimates
 
 These estimates compress each first-party asset independently at gzip level 9. They exclude CDN responses, inline code, and HTTP overhead.
