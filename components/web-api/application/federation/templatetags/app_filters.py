@@ -1032,20 +1032,6 @@ def tournament_registration_button(tournament):
     return ""
 
 
-@register.filter(name="tournament_registration_tab")
-def tournament_registration_tab(tournament):
-    if tournament.is_registration_opened():
-        return '''
-            <li class="nav-item no-tab-link">
-                <a class="nav-link force-follow-link no-tab-link" href="''' + reverse('register_team', args=[tournament.pk]) + '''">
-                    <i class="bi bi-plus-lg"></i> ''' + _("Register team") + '''
-                </a>
-            </li>
-        '''
-    return ''
-
-
-
 @register.filter(name="get_role_in_department")
 def get_role_in_department (player, department):
     department_role = PlayerDepartmentMembership.objects.filter(team=department, player=player)

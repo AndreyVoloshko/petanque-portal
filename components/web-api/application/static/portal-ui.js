@@ -1,53 +1,13 @@
-(function(window, document, $) {
+(() => {
     'use strict';
 
-    var portal = window.PetanquePortal = window.PetanquePortal || {};
+    const portal = window.PetanquePortal = window.PetanquePortal || {};
 
-    var RESPONSIVE_QUERIES = {
-        mobile: '(max-width: 767.98px)',
-        tablet: '(min-width: 768px) and (max-width: 1400px)',
-        compact: '(max-width: 1400px)'
-    };
-    var RESPONSIVE_PAGE_SIZES = {
-        defaultValue: 50,
-        tablet: 30,
-        mobile: 25
-    };
     const TOOLTIP_SELECTOR = '[data-bs-toggle="tooltip"], [data-toggle="tooltip"]';
+    const LINKED_ROW_SELECTOR = '#players tbody tr.players-row, #clubs tbody tr.clubs-row, .player-tournament-row';
+    const ROW_CONTROL_SELECTOR = 'a, button, input, select, textarea, label, summary, [contenteditable]';
     let activeTooltipTrigger = null;
     let hoveredTooltipTrigger = null;
-
-    function mediaMatches(queryName) {
-        if (!window.matchMedia || !RESPONSIVE_QUERIES[queryName]) {
-            return false;
-        }
-
-        return window.matchMedia(RESPONSIVE_QUERIES[queryName]).matches;
-    }
-
-    function responsivePageSize() {
-        if (mediaMatches('mobile')) {
-            return RESPONSIVE_PAGE_SIZES.mobile;
-        }
-
-        if (mediaMatches('compact')) {
-            return RESPONSIVE_PAGE_SIZES.tablet;
-        }
-
-        return RESPONSIVE_PAGE_SIZES.defaultValue;
-    }
-
-    function responsiveLayout() {
-        if (mediaMatches('mobile')) {
-            return 'mobile';
-        }
-
-        if (mediaMatches('tablet')) {
-            return 'tablet';
-        }
-
-        return 'desktop';
-    }
 
     function tooltipTrigger(node) {
         return node instanceof Element ? node.closest(TOOLTIP_SELECTOR) : null;
@@ -141,71 +101,34 @@
         if (event.target === activeTooltipTrigger) activeTooltipTrigger = null;
     });
 
-    function initRowClicks() {
-        $(document).on('click', '#players tbody tr.players-row, #clubs tbody tr.clubs-row, .player-tournament-row', function(event) {
-            var href;
+    document.addEventListener('click', event => {
+        if (event.defaultPrevented || event.button !== 0 || event.altKey || event.ctrlKey || event.metaKey
+            || event.shiftKey || !(event.target instanceof Element)) return;
+        if (event.target.closest(ROW_CONTROL_SELECTOR)) return;
 
-            if ($(event.target).closest('a, button, input, select').length) {
-                return;
-            }
+        const href = event.target.closest(LINKED_ROW_SELECTOR)?.dataset.href;
+        if (href) window.location.assign(href);
+    });
 
-            href = $(this).data('href');
-            if (href) {
-                window.location.href = href;
+    for (const card of document.querySelectorAll('[data-tournament-notes-card]')) {
+        const editButton = card.querySelector('[data-tournament-notes-edit]');
+        const display = card.querySelector('[data-tournament-notes-display]');
+        const form = card.querySelector('[data-tournament-notes-form]');
+        const textarea = form?.querySelector('textarea');
+        if (!editButton || !display || !textarea) continue;
+
+        editButton.addEventListener('click', () => {
+            const editing = form.hidden;
+            form.hidden = !editing;
+            display.hidden = editing;
+            editButton.setAttribute('aria-expanded', String(editing));
+
+            if (editing) {
+                textarea.focus();
+                textarea.setSelectionRange(textarea.value.length, textarea.value.length);
             }
         });
     }
-
-    function initTournamentNotesCards() {
-        $('[data-tournament-notes-card]').each(function() {
-            var $card = $(this);
-            var $editButton = $card.find('[data-tournament-notes-edit]');
-            var $display = $card.find('[data-tournament-notes-display]');
-            var $form = $card.find('[data-tournament-notes-form]');
-            var $textarea = $form.find('textarea');
-
-            if ($card.data('notesInitialized') || !$editButton.length || !$display.length || !$form.length || !$textarea.length) {
-                return;
-            }
-
-            $card.data('notesInitialized', true);
-            $editButton.on('click', function() {
-                var isEditing = !$form.prop('hidden');
-                var textarea = $textarea[0];
-
-                $form.prop('hidden', isEditing);
-                $display.prop('hidden', !isEditing);
-                $editButton.attr('aria-expanded', isEditing ? 'false' : 'true');
-
-                if (!isEditing) {
-                    textarea.focus();
-                    textarea.setSelectionRange(textarea.value.length, textarea.value.length);
-                }
-            });
-        });
-    }
-
-    function initPortalUi() {
-        initRowClicks();
-        initTournamentNotesCards();
-
-        $(document).on('click', '.players-column-help', function(event) {
-            event.preventDefault();
-            event.stopPropagation();
-        });
-
-        $(document).on('click', '.force-follow-link', function(event) {
-            event.preventDefault();
-            window.location.href = $(this).attr('href');
-        });
-    }
-
-    portal.responsive = {
-        pageSize: responsivePageSize,
-        layout: responsiveLayout
-    };
 
     portal.tooltips = { dispose: disposeTooltips };
-
-    if ($) $(initPortalUi);
-})(window, document, window.jQuery);
+})();

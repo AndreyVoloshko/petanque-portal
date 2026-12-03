@@ -2971,20 +2971,26 @@ class TournamentListingPageTests(TestCase):
         self.assertContains(populated, 'data-landing-carousel', count=2)
         self.assertNotContains(populated, 'landing-competition-empty')
 
-    def test_tournament_detail_and_clubs_load_route_styles_without_datatables(self):
+    def test_public_pages_load_route_styles_without_jquery_or_datatables(self):
         tournament = self.create_tournament('Teams Cup')
         detail = self.client.get(f'/tournament/{tournament.pk}')
         self.assertContains(detail, '/vite/assets/tournament-detail-')
         self.assertNotContains(detail, '/style-v2.css')
         self.assertNotContains(detail, 'cdn.datatables.net/')
+        self.assertNotContains(detail, 'jquery.min.js')
 
         clubs = self.client.get('/clubs/')
         self.assertContains(clubs, '/vite/assets/clubs-')
         self.assertNotContains(clubs, '/style-v2.css')
 
-        for route in ('/', '/tournaments/', '/players/licence', '/seasons/2024', '/clubs/', '/documents/', '/calendar/'):
+        for route in (
+            '/', '/tournaments/', '/players/licence', '/seasons/2024', '/clubs/',
+            '/documents/', '/calendar/', '/records/', '/statistics/', '/login/',
+        ):
             with self.subTest(route=route):
-                self.assertNotContains(self.client.get(route), 'cdn.datatables.net/')
+                response = self.client.get(route)
+                self.assertNotContains(response, 'cdn.datatables.net/')
+                self.assertNotContains(response, 'jquery.min.js')
 
     def test_tournament_export_offers_csv_and_json_only(self):
         tournament = self.create_tournament('Teams Cup')

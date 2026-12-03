@@ -34,10 +34,6 @@
         {% if portal_ui.player_registration or portal_ui.team_registration and is_registration_opened %}
             <script defer src="{% static 'player-lookup.js' %}?v={{ static_asset_versions.player_lookup }}"></script>
         {% endif %}
-        {% if not portal_ui.directory and not portal_ui.documents and not portal_ui.public_forms and not portal_ui.calendar %}
-            <script src="https://cdn.jsdelivr.net/npm/jquery@3.6.0/dist/jquery.min.js"></script>
-        {% endif %}
-
         {% vite_stylesheet "src/shell.css" %}
         {% if portal_ui.team_registration or not ratings_pilot and not portal_ui.documents and not portal_ui.public_forms and not portal_ui.calendar %}
             {% vite_stylesheet "src/tournament-badges.css" %}
@@ -103,7 +99,7 @@
             {% endif %}
             <script defer src="{% static 'player-registration.js' %}?v={{ static_asset_versions.player_registration }}"></script>
         {% elif not portal_ui.directory and not portal_ui.public_forms and not portal_ui.calendar %}
-            <script src="{% static 'portal-ui.js' %}?v={{ static_asset_versions.portal_ui }}"></script>
+            <script defer src="{% static 'portal-ui.js' %}?v={{ static_asset_versions.portal_ui }}"></script>
         {% endif %}
     </head>
     <body class="d-flex flex-column min-vh-100" style="min-height: 100vh; display: flex; flex-direction: column;">

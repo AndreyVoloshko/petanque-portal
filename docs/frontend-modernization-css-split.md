@@ -521,4 +521,16 @@ Records, Statistics, and the error pages use the Bootstrap theme, shared shell, 
 
 The shared script uses one Bootstrap tooltip instance per trigger and shows one tooltip at a time. It handles hover, keyboard focus, Escape, repeat taps, and outside taps through native DOM events. In-place list updates dispose of tooltips before removing the old results. Tooltip transitions are disabled so dismissal and disposal finish before the markup changes.
 
-`portal-ui.js` fell from 342 to 211 lines and from 9,610 to 6,892 raw bytes. The shared jQuery include still supports row navigation, tournament notes editing, and legacy link handling.
+`portal-ui.js` fell from 342 to 211 lines and from 9,610 to 6,892 raw bytes. At this checkpoint the shared jQuery include still supported row navigation, tournament notes editing, and legacy link handling.
+
+### Public jQuery removal
+
+Public pages now load `portal-ui.js` with `defer`. It uses DOM events for row navigation and tournament notes editing. Real anchors handle navigation and modified clicks. Ratings help buttons already sit outside sort controls, so their click interception was removed. The previous forced-navigation handler and the unused templates and script that depended on jQuery were deleted. Django Admin supplies its own widget assets.
+
+The CDN request for jQuery 3.6.0 was removed. It transferred 28,395 B in one cold Chrome load of Records before this cleanup. The raw `portal-ui.js` source fell from 6,892 to 5,134 B and from 211 to 134 lines.
+
+Deleting the three unused local DataTables files removed 95,605 B of vendored JavaScript and CSS from the repository. The files already had no browser requests.
+
+- Live checks on 21 routes with the existing PostgreSQL data found no jQuery script declaration. Chrome observed no jQuery or Select2 requests during hover, keyboard, touch emulation, in-place pagination, row clicks, modified clicks, and year navigation.
+- The notes editor was checked in Chrome using an authenticated Django render. Opening the editor focused the textarea, and closing and reopening it preserved the draft. The targeted Django suite checked saving notes and passed all 81 tests.
+- Docker stalled while resolving the Node base image. The changed files were copied into the existing container and the web service was restarted for local verification. The frontend bundle came from the existing image.
