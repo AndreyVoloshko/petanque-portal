@@ -2,7 +2,7 @@
 {% include "common/head.html" %}
 {% include "common/menu.html" %}
 
-{% if not request.COOKIES.gdpr_agree %}
+{% if request and not request.COOKIES.gdpr_agree %}
 <div id="gdpr_warning" class="cookie-consent" role="alert">
     <p class="cookie-consent-text">
         {% trans "This website may use your personal information and cookies to function effectively. Do you agree?" %}

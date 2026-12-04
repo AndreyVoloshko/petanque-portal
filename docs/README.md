@@ -12,7 +12,7 @@ flowchart TD
     urls["federation/urls.py"] --> views["federation/views/&lt;feature&gt;.py"]
     views --> templates["federation/templates/&lt;feature&gt;/*.html"]
     templates --> models["federation/models/*.py<br/>federation/templatetags/app_filters.py"]
-    models --> static["static/style-v2.css · static/portal-ui.js<br/>(plus legacy inline template JavaScript)"]
+    templates --> frontend["frontend/src · static/portal-ui.js<br/>(plus page-specific scripts)"]
 ```
 
 ## Start Here

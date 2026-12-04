@@ -475,6 +475,8 @@ All rows include the same shared Bootstrap theme, shell, flag icon and Bootstrap
 | Month `/calendar/` | `calendar.css` | — |
 | List `/calendar/?view=list` | `calendar.css`, `list-ui.css` | — |
 
+The unused local FullCalendar 3.8.0 scripts and stylesheets and Moment.js 2.20.0 bundle were also deleted. These five vendored files accounted for 460,901 B in the repository. They had no callers when the calendar used FullCalendar 6.1.15 from the CDN, so their deletion adds no browser transfer savings.
+
 ### First-party gzip estimates
 
 These estimates compress each first-party asset independently at gzip level 9. They exclude CDN responses, inline code, and HTTP overhead.
@@ -501,3 +503,36 @@ Each result is the median of three cold Chrome loads at `http://localhost:60102/
 - The Vite and Docker Compose builds succeeded. The Calendar smoke checks used the existing PostgreSQL service and its data.
 - Chrome checks from 320 to 1728 px covered Ukrainian and English, previous, next, and Today by keyboard, mobile agenda links, chronological month groups, compact date ranges, rating badge readability, and asset loading. The 320 px navigation check ran with JavaScript disabled. The June grid fit at 1280 × 720, 1440 × 820, and 1728 × 900. On phones, month headings are 18 px, dates 13 px, and event titles 15 px.
 - All 60 targeted Django tests passed. Calendar cases covered leap day, multi-day events across months, public event eligibility, safe month bounds, chronological sorting and pagination, an empty current month, localized date formats, and route-specific assets. The existing JSON endpoint returned the requested event range on the local stack.
+
+## Global stylesheet removal
+
+Records now uses a responsive grid of shared portal panels. Statistics uses the same panels with Bootstrap navigation and tables, handles years with no competitions, and counts competitions by organizing club. The 404 and 500 pages share one error layout. The printable team list and its menu entry were removed. CSV and JSON remain available for integrations. Requests to the former HTML export return HTTP 404.
+
+| Authored source | Calendar baseline | After cleanup | Change |
+| --- | ---: | ---: | ---: |
+| `style-v2.css` | 870 lines / 17,031 B | 0 lines / 0 B | −870 lines / −17,031 B |
+| All authored CSS and SCSS | 10,929 lines / 230,875 B | 10,059 lines / 213,844 B | −870 lines / −17,031 B |
+
+Records, Statistics, and the error pages use the Bootstrap theme, shared shell, tournament badges, flag icons, and Bootstrap Icons. They declare the existing Bootstrap bundle, jQuery, `header.js`, and `portal-ui.js`. The only stylesheet request removed from these pages is `style-v2.css`. The deleted file is 3,216 B compressed with gzip level 9. That is a file-size estimate. Browser transfer was not benchmarked for this pass.
+
+- Rebuilt the existing Docker Compose web service with its existing PostgreSQL data and volumes.
+- Chrome passed layout and keyboard checks between 320 and 1440 px. Django rendered production-mode 404 and 500 responses in Ukrainian and English, and Chrome checked the resulting pages with the local assets.
+- All 70 targeted Django tests passed. The local tournament menu exposed CSV and JSON, both downloaded successfully, and the default and explicit HTML export URLs returned 404.
+
+### Native Bootstrap tooltips
+
+The shared script uses one Bootstrap tooltip instance per trigger and shows one tooltip at a time. It handles hover, keyboard focus, Escape, repeat taps, and outside taps through native DOM events. In-place list updates dispose of tooltips before removing the old results. Tooltip transitions are disabled so dismissal and disposal finish before the markup changes.
+
+`portal-ui.js` fell from 342 to 211 lines and from 9,610 to 6,892 raw bytes. At this checkpoint the shared jQuery include still supported row navigation, tournament notes editing, and legacy link handling.
+
+### Public jQuery removal
+
+Public pages now load `portal-ui.js` with `defer`. It uses DOM events for row navigation and tournament notes editing. Real anchors handle navigation and modified clicks. Ratings help buttons already sit outside sort controls, so their click interception was removed. The previous forced-navigation handler and the unused templates and script that depended on jQuery were deleted. Django Admin supplies its own widget assets.
+
+The CDN request for jQuery 3.6.0 was removed. It transferred 28,395 B in one cold Chrome load of Records before this cleanup. The raw `portal-ui.js` source fell from 6,892 to 5,134 B and from 211 to 134 lines.
+
+Deleting the three unused local DataTables files removed 95,605 B of vendored JavaScript and CSS from the repository. The files already had no browser requests.
+
+- Live checks on 21 routes with the existing PostgreSQL data found no jQuery script declaration. Chrome observed no jQuery or Select2 requests during hover, keyboard, touch emulation, in-place pagination, row clicks, modified clicks, and year navigation.
+- The notes editor was checked in Chrome using an authenticated Django render. Opening the editor focused the textarea, and closing and reopening it preserved the draft. The targeted Django suite checked saving notes and passed all 81 tests.
+- Docker stalled while resolving the Node base image. The changed files were copied into the existing container and the web service was restarted for local verification. The frontend bundle came from the existing image.

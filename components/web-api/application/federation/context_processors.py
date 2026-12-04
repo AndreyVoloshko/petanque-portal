@@ -53,6 +53,5 @@ def settings_context(request):
             "portal_ui": _static_asset_version('portal-ui.js'),
             "player_lookup": _static_asset_version("player-lookup.js"),
             "player_registration": _static_asset_version("player-registration.js"),
-            "style_v2": _static_asset_version('style-v2.css'),
         },
     }

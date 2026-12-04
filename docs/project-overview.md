@@ -52,7 +52,7 @@ The actual application code is in `components/web-api/application/`. The root mo
 - Profiling/debug tooling: `django-silk`, `django-extensions`
 - CORS: `django-cors-headers`
 - Frontend style: server-rendered Django templates plus static CSS/JS, not a separate React/Vue/etc app
-- JavaScript libraries in repo: DataTables, FullCalendar, Moment, custom `scripts.js`
+- Public JavaScript uses Bootstrap and scripts such as `portal-ui.js`.
 
 There is no `package.json`, Node build pipeline, or separate frontend application in this clone.
 
@@ -223,11 +223,8 @@ components/web-api/application/static/
 
 Important static files:
 
-- `style.css`, `style-v2.css`: project styling.
-- `scripts.js`: custom JavaScript.
+- `portal-ui.js`: native tooltip, row navigation, and tournament notes controls.
 - `components/web-api/frontend/src/bootstrap-theme.scss`: Bootstrap theme source. Vite builds the fingerprinted stylesheet.
-- `jquery.dataTables.js`, `dataTables.bootstrap.js`, `dataTables.bootstrap.css`: table UI.
-- `calendar_full_calendar*.js/css`, `calendar_moment.min.js`: calendar UI.
 - images/icons such as `default.png`, `404.jpg`, `countries.png`, `favicon.ico`.
 
 ## Admin Area

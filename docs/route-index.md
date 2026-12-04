@@ -80,8 +80,7 @@ See [Authentication, registration, and profile](features/authentication-registra
 
 | Route | Output | Code |
 | --- | --- | --- |
-| `GET /tournament/team_export/<id>?format=html` | Print-oriented registered-team page | `views/tournaments.py:tournament_teams_export`; `templates/tournaments/pure_teams_list.html` |
-| same with `format=csv` | Semicolon-delimited external draw file | `views/tournaments.py:tournament_teams_export` |
+| `GET /tournament/team_export/<id>?format=csv` | Semicolon-delimited external draw file | `views/tournaments.py:tournament_teams_export` |
 | same with `format=json` | Tournament/team/player JSON | `views/tournaments.py:tournament_teams_export`; documented in [API reference](api.md) |
 | `GET /tournament/tournament_protocol/<id>` | Redirects to `/tournament/<id>` | `urls.py` |
 

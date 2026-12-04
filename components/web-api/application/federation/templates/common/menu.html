@@ -89,10 +89,12 @@
                     <input name="next" type="hidden" value="{{ request.get_full_path }}">
                     {% if CURRENT_LANGUAGE == 'en' %}
                         <input name="language" type="hidden" value="uk">
-                        <button class="portal-header-control portal-language" type="submit" title="Українська" aria-label="Українська" lang="uk"><span class="flag-icon flag-icon-ua" aria-hidden="true"></span> UA</button>
+                        {% translate "Switch to Ukrainian" as switch_label %}
+                        <button class="portal-header-control portal-language" type="submit" title="{{ switch_label }}" aria-label="EN — {{ switch_label }}" lang="en"><span class="flag-icon flag-icon-gb" aria-hidden="true"></span> EN</button>
                     {% else %}
                         <input name="language" type="hidden" value="en">
-                        <button class="portal-header-control portal-language" type="submit" title="English" aria-label="English" lang="en"><span class="flag-icon flag-icon-gb" aria-hidden="true"></span> EN</button>
+                        {% translate "Switch to English" as switch_label %}
+                        <button class="portal-header-control portal-language" type="submit" title="{{ switch_label }}" aria-label="UA — {{ switch_label }}" lang="uk"><span class="flag-icon flag-icon-ua" aria-hidden="true"></span> UA</button>
                     {% endif %}
                 </form>
             </div>

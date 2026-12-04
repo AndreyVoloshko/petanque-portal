@@ -3,7 +3,7 @@ from collections import defaultdict
 from datetime import date, timedelta
 
 from django.shortcuts import render
-from django.http import JsonResponse
+from django.http import Http404, JsonResponse
 from federation.models.player import Player
 from federation.models.team import PlayerTeamMembership
 from federation.models.tournament import Tournament, ArbiterTournamentMembership, OrganizerTournamentMembership, TeamTournamentMembership
@@ -1088,11 +1088,9 @@ def _can_view_insurance_warnings(tournament, user):
 
 
 def tournament_teams_export(request, id):
-
-    try:
-        output_format = request.GET.get('format', 'html')
-    except Exception:
-        output_format = 'html'
+    output_format = request.GET.get('format')
+    if output_format not in {'csv', 'json'}:
+        raise Http404
 
     tournament = get_object_or_404(Tournament, pk=id)
     teams = (
@@ -1266,11 +1264,6 @@ def tournament_teams_export(request, id):
             result['teams'].append(current_team)
 
         return JsonResponse(result)
-    else:
-        return render(request, 'tournaments/pure_teams_list.html', {
-            'tournament': tournament,
-            'teams': teams,
-        })
 
 
 def _selected_month(value, today):

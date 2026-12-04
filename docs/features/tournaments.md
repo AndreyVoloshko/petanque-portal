@@ -125,12 +125,11 @@ The calendar view lives in `views/tournaments.py`. The JSON feed at
 
 ## Team Export
 
-**Route:** `GET /tournament/team_export/<id>?format=<html|csv|json>`
+**Route:** `GET /tournament/team_export/<id>?format=<csv|json>`
 **View:** `views/tournaments.py:tournament_teams_export`
 
 | Format | Purpose | Rendering |
 | --- | --- | --- |
-| HTML/default | Print-friendly complete team list | `templates/tournaments/pure_teams_list.html` |
 | CSV | External draw/import format, semicolon delimiter | Built directly in view |
 | JSON | External integration with tournament, organizer, arbiter, team, club, player, rating/rank data | Built directly in view |
 

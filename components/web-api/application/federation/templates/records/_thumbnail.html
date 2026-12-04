@@ -1,0 +1,6 @@
+{% load static %}
+{% if photo %}
+    <img src="{{ photo.url }}" class="rounded-circle border object-fit-cover flex-shrink-0" width="48" height="48" alt="" loading="lazy"
+         onerror="this.hidden=true; this.nextElementSibling.hidden=false;">
+{% endif %}
+<img src="{% static 'default.png' %}" class="rounded-circle border object-fit-cover flex-shrink-0" width="48" height="48" alt="" loading="lazy"{% if photo %} hidden{% endif %}>

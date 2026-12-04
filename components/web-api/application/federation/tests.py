@@ -2971,20 +2971,55 @@ class TournamentListingPageTests(TestCase):
         self.assertContains(populated, 'data-landing-carousel', count=2)
         self.assertNotContains(populated, 'landing-competition-empty')
 
-    def test_tournament_detail_and_clubs_load_route_styles_without_datatables(self):
+    def test_public_pages_load_route_styles_without_jquery_or_datatables(self):
         tournament = self.create_tournament('Teams Cup')
         detail = self.client.get(f'/tournament/{tournament.pk}')
         self.assertContains(detail, '/vite/assets/tournament-detail-')
         self.assertNotContains(detail, '/style-v2.css')
         self.assertNotContains(detail, 'cdn.datatables.net/')
+        self.assertNotContains(detail, 'jquery.min.js')
 
         clubs = self.client.get('/clubs/')
         self.assertContains(clubs, '/vite/assets/clubs-')
         self.assertNotContains(clubs, '/style-v2.css')
 
-        for route in ('/', '/tournaments/', '/players/licence', '/seasons/2024', '/clubs/', '/documents/', '/calendar/'):
+        for route in (
+            '/', '/tournaments/', '/players/licence', '/seasons/2024', '/clubs/',
+            '/documents/', '/calendar/', '/records/', '/statistics/', '/login/',
+        ):
             with self.subTest(route=route):
-                self.assertNotContains(self.client.get(route), 'cdn.datatables.net/')
+                response = self.client.get(route)
+                self.assertNotContains(response, 'cdn.datatables.net/')
+                self.assertNotContains(response, 'jquery.min.js')
+
+    def test_tournament_export_offers_csv_and_json_only(self):
+        tournament = self.create_tournament('Teams Cup')
+        export_url = f'/tournament/team_export/{tournament.pk}'
+        detail = self.client.get(f'/tournament/{tournament.pk}')
+
+        self.assertNotContains(detail, f'{export_url}?format=html')
+        for export_format in ('csv', 'json'):
+            self.assertContains(detail, f'{export_url}?format={export_format}')
+        for query in ({}, {'format': 'html'}):
+            self.assertEqual(self.client.get(export_url, query).status_code, 404)
+
+    def test_statistics_renders_an_empty_year(self):
+        self.client.cookies[settings.LANGUAGE_COOKIE_NAME] = 'en'
+        response = self.client.get('/statistics/2000/')
+
+        self.assertContains(response, 'No competitions found')
+        self.assertNotContains(response, '/style-v2.css')
+
+    def test_statistics_counts_competitions_by_organizing_club(self):
+        club = Club.objects.create(name='Organizing Club', short_name='Organizers')
+        self.create_tournament('First Cup', club=club)
+        self.create_tournament('Second Cup', club=club)
+        self.create_tournament('Cup without a club')
+
+        response = self.client.get('/statistics/')
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.context['tournaments_data']['clubs'], [{'club': club, 'count': 2}])
 
     def test_team_power_sort_and_page_links_are_server_rendered(self):
         tournament = self.create_tournament('Team pagination cup', players_min=1)
@@ -3448,7 +3483,7 @@ class TournamentListingPageTests(TestCase):
         self.assertNotContains(response, 'Another Cup')
         self.assertContains(response, 'Жінки')
         self.assertContains(response, 'KPC')
-        self.assertContains(response, 'flag-icon-ua')
+        self.assertContains(response, 'pilot-country-flag flag-icon flag-icon-ua')
         self.assertContains(response, '12 команд')
         self.assertContains(response, 'Взяти участь')
 
@@ -3476,7 +3511,7 @@ class TournamentListingPageTests(TestCase):
         self.assertContains(response, 'Іспанія')
         self.assertContains(response, 'flag-icon-es')
         self.assertNotContains(response, 'Іспанія, Україна')
-        self.assertNotContains(response, 'flag-icon-ua')
+        self.assertNotContains(response, 'pilot-country-flag flag-icon flag-icon-ua')
         self.assertContains(response, 'Словаччина')
         self.assertContains(response, 'flag-icon-sk')
         self.assertNotContains(response, 'Словаччнина, Словаччина')
