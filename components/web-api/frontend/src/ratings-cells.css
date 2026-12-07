@@ -46,11 +46,6 @@
   width: 4%;
 }
 
-.players-mobile-card-column,
-.players-mobile-card-cell {
-  display: none;
-}
-
 .players-action-column,
 .players-action-cell {
   padding-left: var(--space-1) !important;

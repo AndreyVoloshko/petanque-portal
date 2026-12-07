@@ -14,7 +14,6 @@ from federation.models.tournament import Tournament
 from django.conf import settings
 from django.utils.translation import gettext_lazy as _
 from django.views.decorators.vary import vary_on_headers
-from federation.helpers.general import get_model
 from federation.utils.pagination import pagination_links
 from federation.utils.rankings import attach_rating_positions
 from federation.utils.request_devices import is_phone_request
@@ -265,10 +264,6 @@ def player(request, id):
         'this_year_away_tournaments_count': this_year_away_tournaments_count,
     }
 
-    season_rating_field = "rating"
-    seasons_model = get_model('Season')
-    player_seasons = seasons_model.objects.filter(player=player).order_by('-year')
-
     from federation.models.national_teams import PlayerNational_teamMembership
     is_national_team_player = PlayerNational_teamMembership.objects.filter(player=player).exists()
     player_tournament_rows = _build_player_tournament_rows(player, past_tournaments)
@@ -279,8 +274,6 @@ def player(request, id):
         'player_rating_position': player_rating_position,
         **_paginate_player_history(request, player_tournament_rows),
         'is_national_team_player': is_national_team_player,
-        'season_rating_field': season_rating_field,
-        'player_seasons': player_seasons,
     })
 
 
