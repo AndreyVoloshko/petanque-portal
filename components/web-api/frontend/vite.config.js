@@ -2,6 +2,7 @@ import { defineConfig } from 'vite';
 
 export default defineConfig({
   base: './',
+  publicDir: '.generated/public',
   css: {
     preprocessorOptions: {
       scss: {
@@ -16,6 +17,7 @@ export default defineConfig({
     emptyOutDir: true,
     rollupOptions: {
       input: [
+        '.generated/bootstrap-icons.css',
         'src/bootstrap-theme.scss',
         'src/shell.css',
         'src/tournament-badges.css',
