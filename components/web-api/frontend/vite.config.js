@@ -31,6 +31,7 @@ export default defineConfig({
         'src/documents.css',
         'src/club-profile.css',
         'src/player-profile.css',
+        'src/tournament-summary.css',
         'src/tournament-detail.css',
         'src/public-forms.css',
         'src/calendar.css',

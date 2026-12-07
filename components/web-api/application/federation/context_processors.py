@@ -32,6 +32,7 @@ def settings_context(request):
             "club_profile": route == "club",
             "player_profile": route == "player",
             "tournament_detail": route == "tournament",
+            "tournament_badges": route in {"main_page", "tournaments", "tournament", "register_team", "player"},
             "team_registration": route == "register_team",
             "player_registration": route == "register_player",
             "public_forms": route in PUBLIC_FORM_ROUTES,

@@ -1,4 +1,4 @@
-// Stylish Portfolio 6.0.6 theme settings for the portal.
+// Bootstrap theme settings for the portal.
 $blue: #1d809f;
 $yellow: #ecb807;
 $primary: $blue;
@@ -11,4 +11,9 @@ $headings-font-weight: 700;
 $input-placeholder-color: var(--bs-gray-600);
 
 @import "bootstrap/scss/bootstrap";
-@import "stylish-portfolio";
+
+body,
+html {
+  width: 100%;
+  height: 100%;
+}
