@@ -23,20 +23,6 @@
   color: var(--list-page-accent);
 }
 
-.players-results-surface {
-  background: var(--list-surface);
-  border: 1px solid var(--list-border);
-  border-radius: var(--list-panel-radius);
-  box-shadow: 0 6px 18px var(--list-shadow);
-  overflow: hidden;
-  scroll-margin-top: 5rem;
-}
-
-.players-table-responsive {
-  overflow-x: auto;
-  width: 100%;
-}
-
 @media (max-width: 991.98px) {
   .players-titlebar {
     align-items: flex-start;

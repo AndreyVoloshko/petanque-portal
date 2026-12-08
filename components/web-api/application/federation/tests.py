@@ -2506,6 +2506,9 @@ class TeamRegistrationRedesignTests(TestCase):
         self.assertContains(response, 'tournament-detail-breadcrumbs')
         self.assertContains(response, 'tournament-detail-title')
         self.assertContains(response, 'registration-team-form')
+        self.assertContains(response, '/vite/assets/tournament-summary-')
+        self.assertContains(response, '/vite/assets/public-forms-')
+        self.assertNotContains(response, '/vite/assets/tournament-detail-')
         self.assertNotContains(response, 'jquery')
         self.assertNotContains(response, 'select2.min')
         self.assertContains(response, 'data-roster-picker')
@@ -2523,6 +2526,8 @@ class TeamRegistrationRedesignTests(TestCase):
         tournament.save(update_fields=['date_registration_stop'])
         closed = self.client.get(f'/register/team/{tournament.pk}')
         self.assertNotContains(closed, 'registration-team-form')
+        self.assertContains(closed, '/vite/assets/tournament-summary-')
+        self.assertNotContains(closed, '/vite/assets/tournament-detail-')
         self.assertNotContains(closed, 'jquery')
         self.assertNotContains(closed, 'select2.min')
         self.assertNotContains(closed, 'data-roster-picker')
@@ -2974,6 +2979,7 @@ class TournamentListingPageTests(TestCase):
     def test_public_pages_load_route_styles_without_jquery_or_datatables(self):
         tournament = self.create_tournament('Teams Cup')
         detail = self.client.get(f'/tournament/{tournament.pk}')
+        self.assertContains(detail, '/vite/assets/tournament-summary-')
         self.assertContains(detail, '/vite/assets/tournament-detail-')
         self.assertNotContains(detail, '/style-v2.css')
         self.assertNotContains(detail, 'cdn.datatables.net/')
@@ -2991,6 +2997,11 @@ class TournamentListingPageTests(TestCase):
                 response = self.client.get(route)
                 self.assertNotContains(response, 'cdn.datatables.net/')
                 self.assertNotContains(response, 'jquery.min.js')
+
+    def test_pages_without_tournament_badges_skip_the_stylesheet(self):
+        for route in ('/records/', '/statistics/', '/clubs/'):
+            with self.subTest(route=route):
+                self.assertNotContains(self.client.get(route), '/vite/assets/tournament-badges-')
 
     def test_tournament_export_offers_csv_and_json_only(self):
         tournament = self.create_tournament('Teams Cup')

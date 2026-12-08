@@ -35,7 +35,7 @@
             <script defer src="{% static 'player-lookup.js' %}?v={{ static_asset_versions.player_lookup }}"></script>
         {% endif %}
         {% vite_stylesheet "src/shell.css" %}
-        {% if portal_ui.team_registration or not ratings_pilot and not portal_ui.documents and not portal_ui.public_forms and not portal_ui.calendar %}
+        {% if portal_ui.tournament_badges %}
             {% vite_stylesheet "src/tournament-badges.css" %}
         {% endif %}
         {% if ratings_pilot or portal_ui.athlete_card %}
@@ -49,6 +49,9 @@
         {% endif %}
         {% if tournaments_pilot or ratings_pilot or portal_ui.club_directory or portal_ui.documents %}
             {% vite_stylesheet "src/filter-bar.css" %}
+        {% endif %}
+        {% if portal_ui.tournament_detail or portal_ui.team_registration %}
+            {% vite_stylesheet "src/tournament-summary.css" %}
         {% endif %}
         {% if tournaments_pilot %}
             {% vite_stylesheet "src/tournaments.css" %}
@@ -72,9 +75,6 @@
         {% elif portal_ui.player_profile %}
             {% vite_stylesheet "src/player-profile.css" %}
         {% elif portal_ui.public_forms %}
-            {% if portal_ui.team_registration %}
-                {% vite_stylesheet "src/tournament-detail.css" %}
-            {% endif %}
             {% vite_stylesheet "src/public-forms.css" %}
         {% endif %}
         {% if tournaments_pilot or ratings_pilot or portal_ui.public_forms or portal_ui.calendar %}

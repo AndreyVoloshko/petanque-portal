@@ -60,18 +60,6 @@
   min-width: 0;
 }
 
-.player-id-chip {
-  display: inline-block;
-  padding: 3px 10px;
-  border-radius: 999px;
-  border: 1.5px solid var(--tournament-tag-men-border);
-  background: var(--club-average-bg);
-  color: var(--tournament-tag-men-text);
-  font-size: var(--text-xs);
-  font-weight: 700;
-  margin-bottom: 6px;
-}
-
 .player-hero-license-badge {
   margin-bottom: 8px;
 }
