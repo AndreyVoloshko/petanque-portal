@@ -99,6 +99,8 @@ class TournamentCalendarTests(TestCase):
             with self.subTest(view=view):
                 response = self.client.get(self.path, {'view': view})
                 self.assertContains(response, '/static/vite/assets/calendar-')
+                self.assertContains(response, '/static/vite/assets/bootstrap-icons-', count=1)
+                self.assertNotContains(response, 'cdn.jsdelivr.net/npm/bootstrap-icons')
                 for asset in ('style-v2.css', 'portal-ui.js', 'jquery', 'fullcalendar', 'calendar_full_calendar', 'calendar_moment'):
                     self.assertNotContains(response, asset)
                 self.assertEqual('/static/vite/assets/list-ui-' in response.content.decode(), view == 'list')
