@@ -1,4 +1,6 @@
 from datetime import date, time
+import json
+from pathlib import Path
 from unittest.mock import patch
 
 from django.conf import settings
@@ -104,6 +106,14 @@ class TournamentCalendarTests(TestCase):
                 for asset in ('style-v2.css', 'portal-ui.js', 'jquery', 'fullcalendar', 'calendar_full_calendar', 'calendar_moment'):
                     self.assertNotContains(response, asset)
                 self.assertEqual('/static/vite/assets/list-ui-' in response.content.decode(), view == 'list')
+
+    def test_built_icons_embed_font_for_cross_origin_stylesheets(self):
+        vite_dir = Path(settings.BASE_DIR) / 'static' / 'vite'
+        manifest = json.loads((vite_dir / 'manifest.json').read_text())
+        stylesheet = vite_dir / manifest['.generated/bootstrap-icons.css']['file']
+        css = stylesheet.read_text()
+        self.assertIn('data:font/woff2;base64,', css)
+        self.assertNotRegex(css, r'url\([^)]*\.woff2(?:[?#][^)]*)?\)')
 
     def test_language_switcher_displays_active_locale_and_preserves_calendar_view(self):
         self.client.cookies[settings.LANGUAGE_COOKIE_NAME] = 'uk'
