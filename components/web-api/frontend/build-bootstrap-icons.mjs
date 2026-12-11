@@ -45,13 +45,12 @@ const sourceFont = await readFile(new URL('./fonts/bootstrap-icons.woff2', upstr
 const font = await subsetFont(sourceFont, characters, { targetFormat: 'woff2' });
 const license = await readFile(new URL('../LICENSE', upstreamCss));
 const baseCss = css.slice(0, glyphRules[0].index)
-  .replace(/src:[^;]+;/, 'src: url("./bootstrap-icons.woff2") format("woff2");');
+  .replace(/src:[^;]+;/, `src: url("data:font/woff2;base64,${font.toString('base64')}") format("woff2");`);
 const output = new URL('./.generated/', import.meta.url);
 
 await mkdir(new URL('public/', output), { recursive: true });
 await Promise.all([
   writeFile(new URL('bootstrap-icons.css', output), `${baseCss}${selected.map(rule => rule[0]).join('\n')}\n`),
-  writeFile(new URL('bootstrap-icons.woff2', output), font),
   writeFile(new URL('public/bootstrap-icons.LICENSE.txt', output), license),
 ]);
 console.log(`Bootstrap Icons: ${selected.length} of ${glyphs.size} glyphs`);
