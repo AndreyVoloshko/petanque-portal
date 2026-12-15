@@ -1344,6 +1344,25 @@ class TeamTournamentMembershipCoachAdminTests(TestCase):
         self.assertContains(response, 'id="id_teamtournamentmembership_set-0-coach"')
 
 
+class TournamentMainOrganizerAdminTests(SimpleTestCase):
+    def setUp(self):
+        self.tournament_admin = ArbiterTeamTournamentAdminInline(Tournament, admin.site)
+        self.request = RequestFactory().post('/admin/federation/tournament/add/')
+        self.request.user = User(is_staff=True, is_superuser=True)
+
+    def test_creation_form_rejects_missing_main_organizer(self):
+        form = self.tournament_admin.get_form(self.request)(data={})
+
+        self.assertTrue(form.has_error('main_organizer', 'required'))
+
+    def test_existing_tournament_can_be_edited_without_main_organizer(self):
+        tournament = Tournament(pk=1)
+        form_class = self.tournament_admin.get_form(self.request, tournament, change=True)
+        form = form_class(data={}, instance=tournament)
+
+        self.assertFalse(form.has_error('main_organizer'))
+
+
 class OrganizerTournamentMembershipAdminTests(TestCase):
     def create_admin(self):
         return User.objects.create_superuser(
