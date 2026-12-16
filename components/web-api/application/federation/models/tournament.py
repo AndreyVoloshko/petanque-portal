@@ -419,7 +419,10 @@ class Tournament(models.Model):
             #tournaments = tournaments.filter(start_date__year=now.year)
             tournaments = tournaments.filter(start_date__lte=now)
         elif date_filter == 'future':
-            tournaments = tournaments.filter(start_date__gte=now)
+            today = timezone.localdate()
+            tournaments = tournaments.filter(
+                models.Q(start_date__gte=today) | models.Q(end_date__gte=today)
+            )
         elif date_filter and date_filter.is_integer():
             tournaments = tournaments.filter(start_date__year=date_filter)
 
