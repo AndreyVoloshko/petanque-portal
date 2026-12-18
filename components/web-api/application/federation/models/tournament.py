@@ -683,6 +683,12 @@ class ArbiterTeamTournamentAdminInline(RestrictedRelatedWidgetAdminMixin, Revert
                full_power_and_rating_processing,
                erase_registration_dates]
 
+    def get_form(self, request, obj=None, change=False, **kwargs):
+        form = super().get_form(request, obj, change=change, **kwargs)
+        if obj is None:
+            form.base_fields['main_organizer'].required = True
+        return form
+
     def save_formset(self, request, form, formset, change):
         team_memberships_changed = (
             formset.model is TeamTournamentMembership and
