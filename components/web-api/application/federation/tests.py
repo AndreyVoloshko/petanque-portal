@@ -2995,6 +2995,25 @@ class TournamentListingPageTests(TestCase):
         self.assertContains(populated, 'data-landing-carousel', count=2)
         self.assertNotContains(populated, 'landing-competition-empty')
 
+    def test_home_shows_ongoing_and_upcoming_competitions_through_their_last_day(self):
+        visible = []
+        hidden = []
+        for is_rating in (True, False):
+            kind = 'rated' if is_rating else 'club'
+            visible.append(self.create_tournament(f'Ongoing {kind}', start_offset=-2, end_offset=1, is_rating=is_rating))
+            visible.append(self.create_tournament(f'Last day {kind}', start_offset=-2, end_offset=0, is_rating=is_rating))
+            visible.append(self.create_tournament(f'Today {kind}', start_offset=0, is_rating=is_rating))
+            visible.append(self.create_tournament(f'Upcoming {kind}', start_offset=1, is_rating=is_rating))
+            hidden.append(self.create_tournament(f'Finished {kind}', start_offset=-2, end_offset=-1, is_rating=is_rating))
+            hidden.append(self.create_tournament(f'Past one-day {kind}', start_offset=-1, is_rating=is_rating))
+
+        response = self.client.get('/')
+
+        for tournament in visible:
+            self.assertContains(response, f'href="/tournament/{tournament.pk}"')
+        for tournament in hidden:
+            self.assertNotContains(response, f'href="/tournament/{tournament.pk}"')
+
     def test_public_pages_load_route_styles_without_jquery_or_datatables(self):
         tournament = self.create_tournament('Teams Cup')
         detail = self.client.get(f'/tournament/{tournament.pk}')
