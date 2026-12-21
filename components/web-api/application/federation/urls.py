@@ -16,7 +16,7 @@ from .views.arbiters import arbiters
 from .views.coaches import coaches
 from .views.records import records
 from .views.sport_titles import sport_titles
-from .views.tournaments import tournaments, tournament, tournaments_calendar, tournament_teams_export
+from .views.tournaments import manage_tournament_organizers, tournaments, tournament, tournaments_calendar, tournament_teams_export
 from .views.api import (
     clubs_list,
     departments_list,
@@ -74,6 +74,8 @@ urlpatterns = [
     re_path(r'^player/(?P<id>[0-9]+)$', player,        name='player'),
 
     re_path(r'^tournament/(?P<id>[0-9]+)$', tournament,        name='tournament'),
+    path('tournament/<int:id>/organizers/', manage_tournament_organizers, name='manage_tournament_organizers'),
+    path('tournament/<int:tournament_id>/teams/<int:membership_id>/edit/', register_team, name='edit_tournament_team'),
     re_path(r'^tournament/team_export/(?P<id>[0-9]+)$', tournament_teams_export, name='tournament_teams_export'),
     re_path(r'^tournament/tournament_protocol/(?P<id>[0-9]+)$', RedirectView.as_view(pattern_name='tournament'), name='tournament_protocol'),
     re_path(r'^tournaments/$',                            tournaments, name='tournaments'),

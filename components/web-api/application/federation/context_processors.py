@@ -7,7 +7,8 @@ from django.contrib.staticfiles import finders
 
 DIRECTORY_ROUTES = {'departments', 'arbiters', 'coaches', 'national_teams', 'sport_titles'}
 PUBLIC_FORM_ROUTES = {
-    'login', 'profile', 'register_player', 'register_team', 'email_prompt', 'email_confirm',
+    'login', 'profile', 'register_player', 'register_team', 'edit_tournament_team',
+    'manage_tournament_organizers', 'email_prompt', 'email_confirm',
     'password_reset', 'password_reset_done', 'password_reset_confirm', 'password_reset_complete',
 }
 
@@ -32,8 +33,9 @@ def settings_context(request):
             "club_profile": route == "club",
             "player_profile": route == "player",
             "tournament_detail": route == "tournament",
-            "tournament_badges": route in {"main_page", "tournaments", "tournament", "register_team", "player"},
-            "team_registration": route == "register_team",
+            "tournament_badges": route in {"main_page", "tournaments", "tournament", "register_team", "edit_tournament_team", "player"},
+            "team_registration": route in {"register_team", "edit_tournament_team"},
+            "organizer_management": route == "manage_tournament_organizers",
             "player_registration": route == "register_player",
             "public_forms": route in PUBLIC_FORM_ROUTES,
             "home_page": route == "main_page",

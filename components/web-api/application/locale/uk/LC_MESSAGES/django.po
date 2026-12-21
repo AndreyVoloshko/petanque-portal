@@ -3853,3 +3853,30 @@ msgstr "Цього місяця змагань немає."
 
 msgid "Competitions this month"
 msgstr "Змагання цього місяця"
+
+msgid "Manage organizers"
+msgstr "Керування організаторами"
+
+msgid "Add organizer"
+msgstr "Додати організатора"
+
+msgid "Remove organizer"
+msgstr "Видалити організатора"
+
+msgid "Organizer added."
+msgstr "Організатора додано."
+
+msgid "Organizer removed."
+msgstr "Організатора видалено."
+
+msgid "This athlete is already an organizer."
+msgstr "Цей гравець уже є організатором."
+
+msgid "Edit registration"
+msgstr "Редагувати реєстрацію"
+
+msgid "Registration updated."
+msgstr "Реєстрацію оновлено."
+
+msgid "Select a different athlete for each roster position."
+msgstr "Виберіть іншого гравця для кожної позиції в команді."

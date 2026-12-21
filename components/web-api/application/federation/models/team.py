@@ -111,7 +111,7 @@ class Team(models.Model):
         return cls.objects.filter(playerteammembership__player=player)
 
     @classmethod
-    def get_or_create_for_players(cls, player_ids):
+    def get_or_create_for_players(cls, player_ids, *, set_missing_captain=True):
         capitan_id = player_ids[0] if len(player_ids) > 0 else None
         team = cls.objects.annotate(players_count=Count('players')).filter(players_count=len(player_ids))
 
@@ -127,10 +127,11 @@ class Team(models.Model):
             if team_with_capitan:
                 return team_with_capitan
 
-            for existing_team in team:
-                if not existing_team.get_capitan():
-                    existing_team.set_capitan(capitan_id)
-                    return existing_team
+            if set_missing_captain:
+                for existing_team in team:
+                    if not existing_team.get_capitan():
+                        existing_team.set_capitan(capitan_id)
+                        return existing_team
         else:
             existing_team = team.first()
             if existing_team:

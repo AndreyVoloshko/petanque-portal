@@ -3730,3 +3730,30 @@ msgstr "No competitions this month."
 
 msgid "Competitions this month"
 msgstr "Competitions this month"
+
+msgid "Manage organizers"
+msgstr "Manage organizers"
+
+msgid "Add organizer"
+msgstr "Add organizer"
+
+msgid "Remove organizer"
+msgstr "Remove organizer"
+
+msgid "Organizer added."
+msgstr "Organizer added."
+
+msgid "Organizer removed."
+msgstr "Organizer removed."
+
+msgid "This athlete is already an organizer."
+msgstr "This athlete is already an organizer."
+
+msgid "Edit registration"
+msgstr "Edit registration"
+
+msgid "Registration updated."
+msgstr "Registration updated."
+
+msgid "Select a different athlete for each roster position."
+msgstr "Select a different athlete for each roster position."

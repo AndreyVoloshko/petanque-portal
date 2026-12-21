@@ -1,0 +1,40 @@
+{% extends "common/page_base.html" %}
+{% load i18n %}
+
+{% block content %}
+<div class="public-form-layout">
+    <section class="portal-panel public-form-panel" aria-labelledby="manage-organizers-title">
+        {% trans "Manage organizers" as manage_title %}
+        {% include "common/forms/heading.html" with heading_tag="h1" heading_id="manage-organizers-title" title=manage_title subtitle=tournament.get_display_name icon="bi-person-check" only %}
+
+        {% if organizers %}
+            <ul class="list-group mb-3">
+                {% for membership in organizers %}
+                    <li class="list-group-item d-flex align-items-center justify-content-between gap-2 flex-wrap">
+                        <a href="{% url 'player' id=membership.organizer_id %}">{{ membership.organizer.get_name }}</a>
+                        <form method="post">
+                            {% csrf_token %}
+                            <button class="btn btn-sm btn-outline-danger" type="submit"
+                                    name="remove_organizer_id" value="{{ membership.pk }}">
+                                {% trans "Remove organizer" %}
+                            </button>
+                        </form>
+                    </li>
+                {% endfor %}
+            </ul>
+        {% endif %}
+
+        <form class="public-form-stack" method="post" {% include "register/_player_search_attributes.html" %}>
+            {% csrf_token %}
+            {% include "common/forms/field.html" with field=organizer_form.organizer control_template="register/_roster_picker.html" only %}
+            <noscript><p class="alert alert-warning mb-0">{% trans "Enable JavaScript to search for athletes." %}</p></noscript>
+            <div class="public-form-actions">
+                <button class="btn btn-primary" type="submit">{% trans "Add organizer" %}</button>
+                <a class="btn btn-outline-primary" href="{% url 'tournament' id=tournament.pk %}#tournament-people-title">
+                    {% trans "Back to competition" %}
+                </a>
+            </div>
+        </form>
+    </section>
+</div>
+{% endblock %}

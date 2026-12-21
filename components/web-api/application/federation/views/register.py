@@ -2,8 +2,11 @@ import re
 
 from django.shortcuts import render, redirect
 from django.shortcuts import get_object_or_404
+from django.core.exceptions import PermissionDenied
 from django.db import transaction
-from federation.models.tournament import Tournament
+from django.urls import reverse
+from django.views.decorators.http import require_http_methods
+from federation.models.tournament import Tournament, TeamTournamentMembership
 from federation.forms.registration_team_form import RegistrationTeamForm
 from federation.forms.registration_player_form import RegistrationPlayerForm
 from federation.models.team import Team
@@ -35,31 +38,75 @@ def generate_username(name, surname):
     return username
 
 
-def register_team(request, tournament_id):
+@require_http_methods(['GET', 'POST'])
+@transaction.atomic
+def register_team(request, tournament_id, membership_id=None):
     from federation.views.tournaments import _build_tournament_detail
 
-    tournament = get_object_or_404(Tournament, pk=tournament_id)
-    is_registration_opened = tournament.is_registration_opened()
-    tournament_detail = _build_tournament_detail(tournament)
+    tournaments = Tournament.objects.all()
+    if request.method == 'POST':
+        tournaments = tournaments.select_for_update()
+    tournament = get_object_or_404(tournaments, pk=tournament_id)
+    can_manage_teams = tournament.can_manage_team_registrations(request.user)
+    is_registration_opened = not tournament.is_processing_closed() and (
+        tournament.is_registration_opened() or can_manage_teams
+    )
 
-    team_registration_form = RegistrationTeamForm(tournament=tournament)
+    membership = None
+    existing_roster = []
+    initial = {}
+    form_action = reverse('register_team', args=[tournament.pk])
+    if membership_id is not None:
+        if not can_manage_teams:
+            raise PermissionDenied
+        membership = get_object_or_404(
+            tournament.teamtournamentmembership_set.select_related('team'), pk=membership_id,
+        )
+        if membership.team_id is not None:
+            existing_roster = list(
+                membership.team.playerteammembership_set.filter(player__isnull=False)
+                .order_by('-is_capitan', 'pk').values_list('player_id', flat=True)
+            )
+        initial = {
+            f'players[{position}]': player_id for position, player_id in enumerate(existing_roster, start=1)
+        }
+        initial['coach'] = membership.coach_id
+        form_action = reverse('edit_tournament_team', args=[tournament.pk, membership.pk])
 
     if request.method == "POST" and is_registration_opened:
-        team_registration_form = RegistrationTeamForm(request.POST, tournament=tournament)
+        team_registration_form = RegistrationTeamForm(request.POST, tournament=tournament, membership=membership)
         if team_registration_form.is_valid():
             player_ids = list(reversed(team_registration_form.verified_player_ids))
-            team = Team.get_or_create_for_players(player_ids=player_ids)
-            tournament.add_team(team, coach_id=team_registration_form.verified_coach_id)
-            tournament.recalculate_power_on_registration()
-            messages.success(request, _('Team registered.'), extra_tags='success')
+            coach_id = team_registration_form.verified_coach_id
+            if membership is None:
+                team = Team.get_or_create_for_players(
+                    player_ids, set_missing_captain=not can_manage_teams,
+                )
+                tournament.add_team(team, coach_id=coach_id)
+                tournament.recalculate_power_on_registration()
+                messages.success(request, _('Team registered.'), extra_tags='success')
+                return redirect('tournament', id=tournament.pk)
+
+            if not existing_roster or (
+                player_ids[0] != existing_roster[0] or set(player_ids) != set(existing_roster)
+            ):
+                membership.team = Team.get_or_create_for_players(player_ids, set_missing_captain=False)
+            membership.coach_id = coach_id
+            membership.save(update_fields=['team', 'coach'])
+            tournament.recalculate_power_for_current_state()
+            messages.success(request, _('Registration updated.'))
             return redirect('tournament', id=tournament.pk)
+    else:
+        team_registration_form = RegistrationTeamForm(tournament=tournament, initial=initial)
 
     return render(request, 'register/team.html', {
         'tournament': tournament,
-        'tournament_detail': tournament_detail,
+        'tournament_detail': _build_tournament_detail(tournament),
         'is_registration_opened': is_registration_opened,
         'team_registration_form': team_registration_form,
-        'page_title': _("Team registration"),
+        'form_action': form_action,
+        'editing_registration': membership is not None,
+        'page_title': _("Edit registration") if membership else _("Team registration"),
     })
 
 

@@ -7,14 +7,15 @@
 {% trans "Captain" as captain_badge_text %}
 <div class="tournament-team-mobile-list {% if tournament_detail.is_single_player_format %}is-single-player-format {% endif %}{% if team_headings.rating %}has-rating-points{% endif %}" aria-label="{% if tournament_detail.is_single_player_format %}{% trans "Participants" %}{% else %}{% trans "Teams" %}{% endif %}">
     {% for team in teams %}
-{% with can_remove_team=team|is_user_has_admin_access_to_team:current_user %}
 <article class="portal-panel tournament-team-mobile-card" data-team-membership-id="{{ team.pk }}">
     <div class="tournament-team-mobile-header">
         <div class="tournament-team-mobile-place">
-            {% include "tournaments/_ranking_place.html" with team=team editable=can_manage_tournament %}
+            {% include "tournaments/_ranking_place.html" with team=team editable=can_manage_teams %}
         </div>
 
-        {% if can_remove_team %}
+        <div class="tournament-team-row-actions">
+        {% include "tournaments/_edit_team_action.html" %}
+        {% if team.can_remove %}
         <form class="tournament-team-delete-form" method="post" action="" onsubmit="return confirm('{% if tournament_detail.is_single_player_format %}{% trans "Are you sure you want to remove this participant from the competition?" %}{% else %}{% trans "Are you sure you want to remove this team from the competition?" %}{% endif %}');">
             {% csrf_token %}
             <input type="hidden" name="delete_team_id" value="{{ team.pk }}" />
@@ -24,6 +25,7 @@
             </button>
         </form>
         {% endif %}
+        </div>
     </div>
 
     <div class="tournament-team-mobile-content">
@@ -153,6 +155,5 @@
     </div>
 
 </article>
-{% endwith %}
 {% endfor %}
 </div>

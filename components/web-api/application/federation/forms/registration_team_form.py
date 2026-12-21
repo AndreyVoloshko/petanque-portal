@@ -2,7 +2,7 @@ from django import forms
 from federation.models.player import Player
 from django.utils.translation import gettext_lazy as _
 
-def _widget_choices_for_selected_id(selected_id):
+def player_select_choices(selected_id):
     choices = [('', '')]
     if not selected_id:
         return choices
@@ -19,6 +19,7 @@ class RegistrationTeamForm(forms.Form):
 
     def __init__(self, *args, **kwargs):
         self.tournament = kwargs.pop('tournament')
+        self.membership = kwargs.pop('membership', None)
         self.verified_player_ids = []
         self.verified_coach_id = None
 
@@ -46,7 +47,7 @@ class RegistrationTeamForm(forms.Form):
             elif self.initial.get(field_name):
                 selected_player_id = self.initial.get(field_name)
 
-            field.widget.choices = _widget_choices_for_selected_id(selected_player_id)
+            field.widget.choices = player_select_choices(selected_player_id)
 
             self.fields[field_name] = field
 
@@ -61,7 +62,7 @@ class RegistrationTeamForm(forms.Form):
         elif self.initial.get('coach'):
             selected_coach_id = self.initial.get('coach')
 
-        self.fields['coach'].widget.choices = _widget_choices_for_selected_id(selected_coach_id)
+        self.fields['coach'].widget.choices = player_select_choices(selected_coach_id)
 
     def ordered_player_fields(self):
         return [
@@ -89,7 +90,14 @@ class RegistrationTeamForm(forms.Form):
                 self.add_error(field.name, _('Player with number %(player_id)s does not exist') % {'player_id': player_id})
                 return False
 
-            user_team = self.tournament.get_team_which_contains_player(player)
+            if player.pk in self.verified_player_ids:
+                self.add_error(field.name, _('Select a different athlete for each roster position.'))
+                return False
+
+            other_registrations = self.tournament.teamtournamentmembership_set.filter(team__players=player)
+            if self.membership:
+                other_registrations = other_registrations.exclude(pk=self.membership.pk)
+            user_team = other_registrations.select_related('team').first()
             if user_team:
                 self.add_error(
                     field.name,

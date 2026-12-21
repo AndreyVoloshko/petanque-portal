@@ -5,8 +5,13 @@
 {% trans "Arbiter" as arbiter_label %}
 
 <section class="portal-panel tournament-detail-people-card" aria-labelledby="tournament-people-title">
-    <div class="tournament-detail-section-heading">
+    <div class="tournament-detail-section-heading{% if can_manage_organizers %} tournament-detail-section-heading-row{% endif %}">
         <h2 id="tournament-people-title">{% trans "Organizers and arbiters" %}</h2>
+        {% if can_manage_organizers %}
+            <a class="tournament-detail-action" href="{% url 'manage_tournament_organizers' id=tournament.pk %}">
+                {% trans "Manage organizers" %}
+            </a>
+        {% endif %}
     </div>
 
     {% if tournament.main_organizer or head_arbiters %}

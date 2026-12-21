@@ -186,6 +186,8 @@ class Tournament(models.Model):
         return True
 
     def recalculate_power_for_current_state(self):
+        if self.category == 'away' or self.is_processing_closed():
+            return False
         if self.is_ready_for_processing:
             self.recalculate_power()
             return True
@@ -500,22 +502,21 @@ class Tournament(models.Model):
 
         return user_tournament_team
 
+    def can_manage_organizers(self, user):
+        return getattr(user, 'is_authenticated', False) and (
+            user.is_superuser
+            or (self.main_organizer_id is not None and self.main_organizer.user_id == user.pk)
+        )
+
     def is_user_has_admin_access_to_tournament(self, user):
-        if not getattr(user, 'is_authenticated', False):
+        return not self.is_processing_closed() and self.can_manage_organizers(user)
+
+    def can_manage_team_registrations(self, user):
+        if not getattr(user, 'is_authenticated', False) or self.is_processing_closed():
             return False
-
-        result = False
-
-        if self.main_organizer and user.pk == self.main_organizer.user.pk:
-            result = True
-
-        if user.is_superuser:
-            result = True
-
-        if self.is_processing_closed():
-            result = False
-
-        return result
+        return self.can_manage_organizers(user) or OrganizerTournamentMembership.objects.filter(
+            tournament=self, organizer__user=user, role=OrganizerTournamentMembership.ORGANIZER,
+        ).exists()
 
     class Meta:
         verbose_name = 'Турнір'
@@ -540,8 +541,9 @@ class TeamTournamentMembership(models.Model):
     power = models.DecimalField(_('Team power'), default=0, max_digits=19, decimal_places=4)
 
     def recalculate_power(self):
+        players = list(self.team.players.all()) if self.team_id else []
         power = 0
-        for player in self.team.players.all():
+        for player in players:
             if self.tournament.is_b_tournament:
                 power += player.current_power_b
             elif self.tournament.is_inclusive:
@@ -549,9 +551,8 @@ class TeamTournamentMembership(models.Model):
             else:
                 power += player.current_power
 
-        power = power / self.team.players.count()
-        self.power = power
-        self.save()
+        self.power = power / len(players) if players else 0
+        self.save(update_fields=['power'])
 
     def recalculate_ratings_for_players(self):
         for player in self.team.players.all():
@@ -563,26 +564,20 @@ class TeamTournamentMembership(models.Model):
         self.power = 0
         self.save()
 
+    def can_remove_own_registration(self, user):
+        return (
+            getattr(user, 'is_authenticated', False)
+            and not self.tournament.is_finished()
+            and self.team_id is not None
+            and any(player.user_id == user.pk for player in self.team.players.all())
+        )
+
     def is_user_has_admin_access_to_team(self, user):
-        if not getattr(user, 'is_authenticated', False):
-            return False
-
-        result = False
-        
-        for player in self.team.players.all():
-            if player.user.pk == user.pk:
-                result = True
-
-        if self.tournament.is_finished():
-            result = False
-
-        if self.tournament.main_organizer and user.pk == self.tournament.main_organizer.user.pk:
-            result = True
-
-        if user.is_superuser:
-            result = True
-
-        return result
+        return (
+            self.tournament.can_manage_organizers(user)
+            or self.tournament.can_manage_team_registrations(user)
+            or self.can_remove_own_registration(user)
+        )
 
     class Meta:
         verbose_name = 'Команди турніру'
@@ -602,12 +597,13 @@ class ArbiterTournamentMembership(models.Model):
 
 # Organizers to Tournaments relation
 class OrganizerTournamentMembership(models.Model):
+    ORGANIZER = 'organizer'
     ROLES = (
-        ('organizer', _('Organizer')),
+        (ORGANIZER, _('Organizer')),
     )
     tournament = models.ForeignKey(Tournament, on_delete=models.CASCADE, verbose_name="Турнір", null=True)
     organizer = models.ForeignKey(Player, on_delete=models.CASCADE, verbose_name="Організатор", null=True)
-    role = models.CharField(_('Role'), max_length=50, choices=ROLES, default='organizer')
+    role = models.CharField(_('Role'), max_length=50, choices=ROLES, default=ORGANIZER)
 
     class Meta:
         unique_together = ('tournament', 'organizer')

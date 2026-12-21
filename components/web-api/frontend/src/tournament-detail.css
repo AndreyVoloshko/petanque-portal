@@ -640,18 +640,28 @@
   text-align: right;
 }
 
+.tournament-detail-teams-table.has-team-editing .tournament-team-actions-col {
+  width: 6.25rem;
+}
+
+.tournament-team-row-actions {
+  align-items: center;
+  display: inline-flex;
+  gap: var(--space-1);
+}
+
 .tournament-team-delete-form {
   display: inline-flex;
   margin: 0;
 }
 
-.tournament-team-delete-button {
+:is(.tournament-team-edit-button, .tournament-team-delete-button) {
   align-items: center;
   appearance: none;
-  background: color-mix(in srgb, var(--list-danger) 8%, var(--list-surface));
-  border: 1px solid color-mix(in srgb, var(--list-danger) 24%, var(--list-surface));
+  background: color-mix(in srgb, var(--team-action-color) 8%, var(--list-surface));
+  border: 1px solid color-mix(in srgb, var(--team-action-color) 24%, var(--list-surface));
   border-radius: var(--list-radius);
-  color: var(--list-danger);
+  color: var(--team-action-color);
   display: inline-flex;
   height: 2.1rem;
   justify-content: center;
@@ -659,10 +669,18 @@
   width: 2.1rem;
 }
 
-.tournament-team-delete-button:hover,
-.tournament-team-delete-button:focus {
-  background: var(--list-danger);
-  border-color: var(--list-danger);
+.tournament-team-edit-button {
+  --team-action-color: var(--portal-navy-900);
+  text-decoration: none;
+}
+
+.tournament-team-delete-button {
+  --team-action-color: var(--list-danger);
+}
+
+:is(.tournament-team-edit-button, .tournament-team-delete-button):is(:hover, :focus-visible) {
+  background: var(--team-action-color);
+  border-color: var(--team-action-color);
   color: var(--color-surface);
 }
 
@@ -1018,7 +1036,7 @@
     gap: var(--space-2);
   }
 
-  .tournament-team-mobile-header .tournament-team-delete-button {
+  .tournament-team-mobile-header :is(.tournament-team-edit-button, .tournament-team-delete-button) {
     height: 2.55rem;
     width: 2.55rem;
   }
