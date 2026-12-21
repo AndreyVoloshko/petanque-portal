@@ -1,0 +1,8 @@
+{% load i18n %}
+{% if can_manage_teams %}
+    {% trans "Edit registration" as edit_label %}
+    <a class="tournament-team-edit-button" href="{% url 'edit_tournament_team' tournament.pk team.pk %}"
+       title="{{ edit_label }}" aria-label="{{ edit_label }}">
+        <i class="bi bi-pencil" aria-hidden="true"></i>
+    </a>
+{% endif %}

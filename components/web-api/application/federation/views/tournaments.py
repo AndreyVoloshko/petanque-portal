@@ -1,15 +1,19 @@
 from calendar import Calendar, monthrange
 from collections import defaultdict
+from copy import copy
 from datetime import date, timedelta
 
-from django.shortcuts import render
-from django.http import Http404, JsonResponse
+from django.shortcuts import render, redirect
+from django.http import Http404, HttpResponseBadRequest, JsonResponse
+from federation.forms.organizer_assignment_form import OrganizerAssignmentForm
 from federation.models.player import Player
 from federation.models.team import PlayerTeamMembership
 from federation.models.tournament import Tournament, ArbiterTournamentMembership, OrganizerTournamentMembership, TeamTournamentMembership
 from django.shortcuts import get_object_or_404
 from django.contrib import messages
+from django.core.exceptions import PermissionDenied
 from django.core.paginator import Paginator
+from django.db import transaction
 from django.db.models import Count
 from django.db.models import Prefetch
 from django.db.models import Q
@@ -26,6 +30,7 @@ from django.utils.translation import get_language, gettext_lazy as _, ngettext
 from urllib.parse import urlencode
 import json, re
 from django.views.decorators.csrf import csrf_protect
+from django.views.decorators.http import require_http_methods
 from django.views.decorators.vary import vary_on_headers
 from federation.audit import (
     record_model_change,
@@ -851,23 +856,107 @@ def _empty_state(filters):
         'description': _('Спробуйте змінити фільтри.'),
     }
 
+@require_http_methods(['GET', 'POST'])
+@transaction.atomic
+def manage_tournament_organizers(request, id):
+    tournaments = Tournament.objects.all()
+    if request.method == 'POST':
+        tournaments = tournaments.select_for_update()
+    tournament = get_object_or_404(tournaments, pk=id)
+    if not tournament.can_manage_organizers(request.user):
+        raise PermissionDenied
+
+    organizers = tournament.organizertournamentmembership_set.filter(
+        role=OrganizerTournamentMembership.ORGANIZER, organizer__isnull=False,
+    ).exclude(organizer_id=tournament.main_organizer_id)
+    form = OrganizerAssignmentForm(tournament=tournament)
+    if request.method == 'POST':
+        if 'remove_organizer_id' in request.POST:
+            try:
+                membership_id = int(request.POST['remove_organizer_id'])
+            except ValueError:
+                return HttpResponseBadRequest()
+            membership = get_object_or_404(organizers, pk=membership_id)
+            membership.delete()
+            messages.success(request, _('Organizer removed.'))
+            return redirect('manage_tournament_organizers', id=tournament.pk)
+
+        form = OrganizerAssignmentForm(request.POST, tournament=tournament)
+        if form.is_valid():
+            organizer_membership, created = tournament.organizertournamentmembership_set.get_or_create(
+                organizer=form.cleaned_data['organizer'],
+            )
+            if not created and organizer_membership.role == OrganizerTournamentMembership.ORGANIZER:
+                messages.info(request, _('This athlete is already an organizer.'))
+            else:
+                if not created:
+                    organizer_membership.role = OrganizerTournamentMembership.ORGANIZER
+                    organizer_membership.save(update_fields=['role'])
+                messages.success(request, _('Organizer added.'))
+            return redirect('manage_tournament_organizers', id=tournament.pk)
+
+    return render(request, 'tournaments/manage_organizers.html', {
+        'tournament': tournament,
+        'organizers': organizers.select_related('organizer').order_by('organizer__surname', 'organizer__name'),
+        'organizer_form': form,
+        'page_title': _('Manage organizers'),
+    })
+
+
+def _save_team_places(tournament, user, raw_places):
+    try:
+        updates = defaultdict(dict)
+        submitted = json.loads(raw_places)
+        if not isinstance(submitted, list):
+            return HttpResponseBadRequest()
+        for entry in submitted:
+            membership_id, field = entry['name'].split('-')
+            place = int(entry['value'] or 0)
+            if field not in {'min', 'max'} or not 0 <= place <= 2147483647:
+                return HttpResponseBadRequest()
+            updates[int(membership_id)][f'place_{field}'] = place
+    except (AttributeError, KeyError, TypeError, ValueError, OverflowError):
+        return HttpResponseBadRequest()
+
+    memberships = TeamTournamentMembership.objects.select_for_update().filter(
+        tournament=tournament, pk__in=updates,
+    ).in_bulk()
+    if len(memberships) != len(updates):
+        raise Http404
+
+    before_memberships = [copy(membership) for membership in memberships.values()]
+    for membership_id, fields in updates.items():
+        membership = memberships[membership_id]
+        for field, place in fields.items():
+            setattr(membership, field, place)
+        membership.save(update_fields=fields)
+
+    record_tournament_team_places_change(user, tournament, before_memberships, list(memberships.values()))
+    return None
+
+
 # Draw-tool writes (meta, petanque_draw_id, results) live in views/api.py behind
 # the API password. This page is a CSRF-protected, session-authenticated view.
 @vary_on_headers('Sec-CH-UA-Mobile', 'User-Agent')
 @csrf_protect
+@transaction.atomic
 def tournament(request, id):
     current_user = request.user
 
-    tournament = get_object_or_404(
-        Tournament.objects.select_related(
+    tournaments = Tournament.objects.all()
+    if request.method == 'POST':
+        tournaments = tournaments.select_for_update()
+    else:
+        tournaments = tournaments.select_related(
             'organizer_club',
             'main_organizer',
             'main_organizer__user',
             'main_organizer__current_club',
             'federation_delegat',
-        ).annotate(actual_teams_count=Count('teamtournamentmembership', distinct=True)),
-        pk=id,
-    )
+        ).annotate(actual_teams_count=Count('teamtournamentmembership', distinct=True))
+    tournament = get_object_or_404(tournaments, pk=id)
+    can_manage_teams = tournament.can_manage_team_registrations(current_user)
+    can_manage_organizers = tournament.can_manage_organizers(current_user)
 
     if request.method == "POST":
         if 'tournament_detail_notes_content' in request.POST and current_user.is_authenticated:
@@ -886,51 +975,31 @@ def tournament(request, id):
                 messages.success(request, _('Notes saved.'))
                 return HttpResponseRedirect(request.path_info)
 
-        if 'delete_team_id' in request.POST and current_user.is_authenticated:
-            team = TeamTournamentMembership.objects.get(pk=request.POST['delete_team_id'])
-            if team and team.is_user_has_admin_access_to_team(current_user):
-                team.delete()
-                messages.success(request, _('Team removed.'))
-                return HttpResponseRedirect(request.path_info)
+        if 'delete_team_id' in request.POST:
+            try:
+                team_id = int(request.POST['delete_team_id'])
+            except ValueError:
+                return HttpResponseBadRequest()
+            team = get_object_or_404(tournament.teamtournamentmembership_set, pk=team_id)
+            if not (can_manage_teams or can_manage_organizers or team.can_remove_own_registration(current_user)):
+                raise PermissionDenied
+            team.delete()
+            if tournament.teamtournamentmembership_set.exists():
+                tournament.recalculate_power_for_current_state()
+            elif not tournament.is_processing_closed() and tournament.category != 'away':
+                tournament.power = 0
+                tournament.save(update_fields=['power'])
+            messages.success(request, _('Team removed.'))
+            return HttpResponseRedirect(request.path_info)
 
-        if 'teams' in request.POST and current_user.is_authenticated:
-            if tournament.is_user_has_admin_access_to_tournament(current_user):
-
-                teams = json.loads(request.POST['teams'])
-                # Place edits affect membership rows, but they are recorded as
-                # one tournament action so the submitted result set reverts
-                # together.
-                membership_ids = []
-                before_memberships = []
-
-                for team in teams:
-                    name_pieces = team['name'].split('-')
-                    db_team = TeamTournamentMembership.objects.get(pk=name_pieces[0])
-                    membership_ids.append(db_team.pk)
-                    before_memberships.append(
-                        TeamTournamentMembership.objects.get(pk=db_team.pk)
-                    )
-
-                    if db_team:
-
-                        if not team['value']:
-                            team['value'] = 0
-
-                        if name_pieces[1] == 'min':
-                            db_team.place_min = team['value']
-                        elif name_pieces[1] == 'max':
-                            db_team.place_max = team['value']
-                        db_team.save()
-
-                after_memberships = list(TeamTournamentMembership.objects.filter(pk__in=membership_ids))
-                record_tournament_team_places_change(
-                    current_user,
-                    tournament,
-                    before_memberships,
-                    after_memberships,
-                )
-                messages.success(request, _('Team places updated.'))
-                return HttpResponseRedirect(request.path_info)
+        if 'teams' in request.POST:
+            if not can_manage_teams:
+                raise PermissionDenied
+            error = _save_team_places(tournament, current_user, request.POST['teams'])
+            if error is not None:
+                return error
+            messages.success(request, _('Team places updated.'))
+            return HttpResponseRedirect(request.path_info)
 
     arbiters = (
         ArbiterTournamentMembership.objects
@@ -955,7 +1024,7 @@ def tournament(request, id):
         .select_related('organizer', 'organizer__current_club')
         .order_by('pk')
     )
-    teams = (
+    teams = list(
         TeamTournamentMembership.objects
         .filter(tournament=tournament)
         .select_related('team', 'tournament', 'tournament__main_organizer', 'tournament__main_organizer__user', 'coach')
@@ -975,9 +1044,8 @@ def tournament(request, id):
 
     tournament_detail = _build_tournament_detail(tournament)
     current_user.can_view_insurance_warnings = _can_view_insurance_warnings(tournament, current_user)
-    show_team_actions = current_user.is_authenticated and any(
-        team.is_user_has_admin_access_to_team(current_user) for team in teams
-    )
+    for team in teams:
+        team.can_remove = can_manage_teams or can_manage_organizers or team.can_remove_own_registration(current_user)
 
     return render(request, 'tournaments/tournament.html', {
         'tournament': tournament,
@@ -986,10 +1054,12 @@ def tournament(request, id):
         'other_arbiters': other_arbiters,
         'additional_people_count': len(organizers) + len(other_arbiters),
         'organizers': organizers,
-        'show_team_actions': show_team_actions,
+        'can_manage_organizers': can_manage_organizers,
+        'can_manage_teams': can_manage_teams,
+        'show_team_actions': can_manage_teams or any(team.can_remove for team in teams),
         'page_title': _("Competitions"),
         'current_user': current_user,
-        **_tournament_teams_page(request, list(teams), tournament, tournament_detail['is_single_player_format']),
+        **_tournament_teams_page(request, teams, tournament, tournament_detail['is_single_player_format']),
     })
 
 

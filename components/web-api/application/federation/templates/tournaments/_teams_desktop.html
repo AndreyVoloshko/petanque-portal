@@ -1,7 +1,7 @@
 {% extends "common/list/table.html" %}
 {% load app_filters i18n %}
 
-{% block table_class %}tournament-detail-teams-table{% if tournament_detail.is_single_player_format %} is-single-player-format{% endif %}{% if tournament.is_processing_finished %} is-processing-finished{% endif %}{% if tournament.is_processing_finished or tournament.is_goes_to_rating %} has-rating-points{% endif %}{% if not show_team_actions %} no-team-actions{% endif %}{% endblock %}
+{% block table_class %}tournament-detail-teams-table{% if tournament_detail.is_single_player_format %} is-single-player-format{% endif %}{% if tournament.is_processing_finished %} is-processing-finished{% endif %}{% if tournament.is_processing_finished or tournament.is_goes_to_rating %} has-rating-points{% endif %}{% if can_manage_teams %} has-team-editing{% elif not show_team_actions %} no-team-actions{% endif %}{% endblock %}
 {% block table_attributes %} id="{{ table_id }}"{% endblock %}
 
 {% block table_colgroup %}
@@ -75,10 +75,9 @@
 {% trans "Date when the participant registered for this competition." as participant_registration_date_help_text %}
 {% trans "Captain" as captain_badge_text %}
 {% for team in teams %}
-{% with can_remove_team=team|is_user_has_admin_access_to_team:current_user %}
-<tr class="tournament-detail-team-row{% if not can_remove_team %} no-actions{% endif %}" data-team-membership-id="{{ team.pk }}">
+<tr class="tournament-detail-team-row{% if not team.can_remove %} no-actions{% endif %}" data-team-membership-id="{{ team.pk }}">
     <td class="tournament-team-place-cell" data-order="{{ team.place_min }}" data-label="{% trans "Place" %}">
-        {% include "tournaments/_ranking_place.html" with team=team editable=can_manage_tournament %}
+        {% include "tournaments/_ranking_place.html" with team=team editable=can_manage_teams %}
     </td>
     <td class="tournament-team-name-cell" data-label="{% if tournament_detail.is_single_player_format %}{% trans "Participant" %}{% else %}{% trans "Captain" %}{% endif %}">
         {% if tournament_detail.is_single_player_format %}
@@ -221,8 +220,10 @@
             <time datetime="{{ team.date_registration|date:'Y-m-d' }}">{{ team.date_registration|date:"Y-m-d" }}</time>
         </span>
     </td>
-    <td class="tournament-team-actions-cell{% if not can_remove_team %} is-empty{% endif %}"{% if can_remove_team %} data-label="{% trans "Actions" %}"{% endif %}>
-        {% if can_remove_team %}
+    <td class="tournament-team-actions-cell{% if not team.can_remove %} is-empty{% endif %}"{% if team.can_remove %} data-label="{% trans "Actions" %}"{% endif %}>
+        <div class="tournament-team-row-actions">
+        {% include "tournaments/_edit_team_action.html" %}
+        {% if team.can_remove %}
         <form class="tournament-team-delete-form" method="post" action="" onsubmit="return confirm('{% if tournament_detail.is_single_player_format %}{% trans "Are you sure you want to remove this participant from the competition?" %}{% else %}{% trans "Are you sure you want to remove this team from the competition?" %}{% endif %}');">
             {% csrf_token %}
             <input type="hidden" name="delete_team_id" value="{{ team.pk }}" />
@@ -232,8 +233,8 @@
             </button>
         </form>
         {% endif %}
+        </div>
     </td>
 </tr>
-{% endwith %}
 {% endfor %}
 {% endblock %}

@@ -1,5 +1,4 @@
 {% load app_filters i18n %}
-{% with can_manage_tournament=tournament|is_user_has_admin_access_to_tournament:current_user %}
 <div class="tournament-teams-section">
     {% if teams %}
         <div class="tournament-teams-table-wrap{% if tournament_detail.is_single_player_format %} is-single-player-format{% endif %}">
@@ -7,7 +6,7 @@
         </div>
         {% include "tournaments/_teams_cards.html" %}
         {% include "common/list/pagination.html" with pagination_path=request.path anchor="#tournament-teams-title" %}
-        {% if can_manage_tournament %}
+        {% if can_manage_teams %}
             <div class="tournament-teams-admin-actions">
                 {% csrf_token %}
                 <button type="button" class="tournament-detail-action tournament-detail-action-primary save-places" data-confirm="{% if tournament_detail.is_single_player_format %}{% trans "Are you sure you want to overwrite the participants' final places?" %}{% else %}{% trans "Are you sure you want to overwrite the teams' final places?" %}{% endif %}">
@@ -23,4 +22,3 @@
         </p>
     {% endif %}
 </div>
-{% endwith %}

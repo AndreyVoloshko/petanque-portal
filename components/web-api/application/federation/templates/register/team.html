@@ -13,6 +13,10 @@
             {% trans "Team registration" as registration_title %}
             {% trans "Register team" as submit_label %}
         {% endif %}
+        {% if editing_registration %}
+            {% trans "Edit registration" as registration_title %}
+            {% trans "Save" as submit_label %}
+        {% endif %}
         <nav class="tournament-detail-breadcrumbs" aria-label="{% trans 'Breadcrumb' %}">
             <a href="{% url 'main_page' %}" class="tournament-detail-breadcrumb-link" aria-label="{% trans 'Home' %}">
                 <i class="bi bi-house-door-fill" aria-hidden="true"></i>
@@ -43,12 +47,8 @@
                             {% endif %}
                         </p>
                     </div>
-                    <form class="public-form-stack registration-team-form" method="post" action="{% url 'register_team' tournament.pk %}"
-                          data-search-url="{% url 'api_players_list' %}"
-                          data-search-short="{% trans 'Enter at least two characters to search.' %}"
-                          data-no-results="{% trans 'No athletes found. Enter a first or last name.' %}"
-                          data-searching="{% trans 'Searching...' %}"
-                          data-search-error="{% trans 'Could not check the database. Try again.' %}" novalidate>
+                    <form class="public-form-stack registration-team-form" method="post" action="{{ form_action }}"
+                          {% include "register/_player_search_attributes.html" %} novalidate>
                         {% csrf_token %}
                         {% include "common/forms/errors.html" with form=team_registration_form only %}
                         <noscript><p class="alert alert-warning mb-0">{% trans "Enable JavaScript to search for athletes." %}</p></noscript>
@@ -60,9 +60,12 @@
                         {% include "common/forms/field.html" with field=team_registration_form.coach control_template="register/_roster_picker.html" only %}
                         <div class="public-form-actions">
                             <button type="submit" class="btn btn-primary">
-                                <i class="bi bi-person-check" aria-hidden="true"></i>
+                                <i class="bi {% if editing_registration %}bi-check2{% else %}bi-person-check{% endif %}" aria-hidden="true"></i>
                                 {{ submit_label }}
                             </button>
+                            {% if editing_registration %}
+                                <a href="{% url 'tournament' id=tournament.pk %}#tournament-teams-title" class="btn btn-outline-primary">{% trans "Cancel" %}</a>
+                            {% endif %}
                         </div>
                     </form>
                 {% else %}

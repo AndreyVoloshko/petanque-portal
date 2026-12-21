@@ -23,6 +23,7 @@ from django.db.models import Prefetch
 from django.http import HttpResponse
 from django.middleware.locale import LocaleMiddleware
 from django.test import RequestFactory, SimpleTestCase, TestCase, override_settings
+from django.urls import reverse
 from django.utils import timezone
 from django.utils.translation import get_language, gettext as _, override
 from PIL import Image
@@ -533,6 +534,117 @@ class OrganizerTournamentMembershipTests(TestCase):
         OrganizerTournamentMembership.objects.create(tournament=tournament, organizer=co_organizer)
 
         self.assertFalse(tournament.is_user_has_admin_access_to_tournament(co_organizer.user))
+        self.assertTrue(tournament.can_manage_team_registrations(co_organizer.user))
+
+    def test_main_organizer_can_assign_and_revoke_access(self):
+        tournament = self.create_tournament()
+        main = self.create_player('main-organizer')
+        organizer = self.create_player('assigned-organizer')
+        tournament.main_organizer = main
+        tournament.save(update_fields=['main_organizer'])
+        url = reverse('manage_tournament_organizers', args=[tournament.pk])
+
+        self.client.force_login(main.user)
+        self.assertContains(self.client.get(url), 'name="organizer"')
+        self.assertRedirects(self.client.post(url, {'organizer': organizer.pk}), url)
+        self.assertRedirects(self.client.post(url, {'organizer': organizer.pk}), url)
+        membership = tournament.organizertournamentmembership_set.get()
+        self.assertEqual(membership.organizer, organizer)
+
+        self.client.force_login(organizer.user)
+        self.assertEqual(self.client.get(url).status_code, 403)
+        self.assertEqual(self.client.post(url, {'remove_organizer_id': membership.pk}).status_code, 403)
+        self.assertTrue(tournament.can_manage_team_registrations(organizer.user))
+        self.assertFalse(self.create_tournament().can_manage_team_registrations(organizer.user))
+
+        self.client.force_login(main.user)
+        self.assertRedirects(self.client.post(url, {'remove_organizer_id': membership.pk}), url)
+        self.assertFalse(tournament.can_manage_team_registrations(organizer.user))
+
+    def test_both_roles_can_register_edit_and_remove_teams_after_public_deadline(self):
+        tournament = self.create_tournament()
+        main = self.create_player('team-lead')
+        organizer = self.create_player('team-organizer')
+        first = self.create_player('registered')
+        replacement = self.create_player('replacement')
+        tournament.main_organizer = main
+        tournament.save(update_fields=['main_organizer'])
+        tournament.organizertournamentmembership_set.create(organizer=organizer)
+        detail_url = reverse('tournament', args=[tournament.pk])
+        register_url = reverse('register_team', args=[tournament.pk])
+
+        for actor in (main, organizer):
+            with self.subTest(actor=actor):
+                self.client.force_login(actor.user)
+                self.assertContains(self.client.get(detail_url), f'href="{register_url}"')
+                self.assertRedirects(self.client.post(register_url, {'players[1]': first.pk}), detail_url)
+                membership = tournament.teamtournamentmembership_set.get()
+                original_team = membership.team
+                original_date = membership.date_registration
+                membership.place_min = 2
+                membership.save(update_fields=['place_min'])
+                edit_url = reverse('edit_tournament_team', args=[tournament.pk, membership.pk])
+                self.assertContains(self.client.get(detail_url), f'href="{edit_url}"')
+                edit = self.client.get(edit_url)
+                self.assertEqual(edit.context['team_registration_form'].initial['players[1]'], first.pk)
+
+                response = self.client.post(edit_url, {'players[1]': replacement.pk, 'coach': first.pk})
+                self.assertRedirects(response, detail_url)
+                membership.refresh_from_db()
+                self.assertEqual(membership.date_registration, original_date)
+                self.assertEqual(membership.place_min, 2)
+                self.assertEqual(membership.team.get_capitan(), replacement)
+                self.assertEqual(membership.coach, first)
+                self.assertEqual(original_team.get_capitan(), first)
+
+                self.assertRedirects(self.client.post(detail_url, {'delete_team_id': membership.pk}), detail_url)
+                self.assertFalse(tournament.teamtournamentmembership_set.exists())
+
+    def test_team_mutations_are_scoped_to_the_requested_tournament(self):
+        tournament = self.create_tournament()
+        other = self.create_tournament()
+        organizer = self.create_player('scoped-organizer')
+        athlete = self.create_player('scoped-athlete')
+        tournament.organizertournamentmembership_set.create(organizer=organizer)
+        team = Team.get_or_create_for_players([athlete.pk])
+        own = tournament.teamtournamentmembership_set.create(team=team)
+        other_registration = other.teamtournamentmembership_set.create(team=team)
+        detail_url = reverse('tournament', args=[tournament.pk])
+        edit_url = reverse('edit_tournament_team', args=[tournament.pk, other_registration.pk])
+        self.client.force_login(organizer.user)
+
+        self.assertEqual(self.client.post(edit_url, {'players[1]': athlete.pk}).status_code, 404)
+        self.assertEqual(self.client.post(detail_url, {'delete_team_id': other_registration.pk}).status_code, 404)
+        changes = [
+            {'name': f'{own.pk}-min', 'value': '1'},
+            {'name': f'{other_registration.pk}-min', 'value': '2'},
+        ]
+        self.assertEqual(self.client.post(detail_url, {'teams': json.dumps(changes)}).status_code, 404)
+        own.refresh_from_db()
+        other_registration.refresh_from_db()
+        self.assertEqual(own.place_min, 0)
+        self.assertEqual(other_registration.place_min, 0)
+        self.assertRedirects(self.client.post(detail_url, {'teams': json.dumps(changes[:1])}), detail_url)
+        own.refresh_from_db()
+        self.assertEqual(own.place_min, 1)
+
+    def test_organizer_cannot_edit_processed_registrations(self):
+        tournament = self.create_tournament()
+        organizer = self.create_player('processed-organizer')
+        athlete = self.create_player('processed-athlete')
+        tournament.organizertournamentmembership_set.create(organizer=organizer)
+        tournament.is_processing_finished = True
+        tournament.save(update_fields=['is_processing_finished'])
+        membership = tournament.teamtournamentmembership_set.create(
+            team=Team.get_or_create_for_players([athlete.pk]),
+        )
+        self.client.force_login(organizer.user)
+        detail_url = reverse('tournament', args=[tournament.pk])
+        edit_url = reverse('edit_tournament_team', args=[tournament.pk, membership.pk])
+
+        self.assertNotContains(self.client.get(detail_url), f'href="{edit_url}"')
+        self.assertEqual(self.client.post(edit_url, {'players[1]': athlete.pk}).status_code, 403)
+        self.assertEqual(self.client.post(detail_url, {'delete_team_id': membership.pk}).status_code, 403)
 
 
 class SeasonSnapshotGenerationTests(TestCase):
